@@ -896,3 +896,89 @@ Description: "読影レポートのフォロー推奨。依頼医がオーダー
 * output[resolution].valueCodeableConcept.text = "オーダー済"
 * output[order].type.text = "対応オーダー"
 * output[order].valueReference = Reference(ServiceRequest/example-rad-order-header) "胸部 CT 2026-07-01"
+
+Instance: example-rx-verification-task
+InstanceOf: FC_RxVerificationTask
+Usage: #example
+Title: "処方監査 Task の例(監査済・介入あり)"
+Description: "入院定期処方を薬剤師が監査し、腎機能による減量を提案して処方が変更された記録。"
+* status = #completed
+* intent = #filler-order
+* priority = #routine
+* code = $task-code#rx-verification "処方監査"
+* code.text = "処方監査"
+* focus = Reference(ServiceRequest/example-prescription-order)
+* for = Reference(Patient/example-patient)
+* requester = Reference(Practitioner/example-practitioner)
+* basedOn = Reference(ServiceRequest/example-prescription-order)
+* authoredOn = "2026-04-01T12:00:00+09:00"
+* lastModified = "2026-04-01T14:10:00+09:00"
+* description = "処方(入院・定期) メトホルミン塩酸塩錠250mg ほか 1 剤"
+* performerType = http://fhir-client.local/CodeSystem/practitioner-role#pharmacist "薬剤師"
+* performerType.text = "薬剤師"
+* owner = Reference(Practitioner/example-pharmacist)
+* owner.display = "薬剤 花子"
+* input[kind].type.text = "種別"
+* input[kind].valueCode = #prescription
+* input[orderDate].type.text = "処方日"
+* input[orderDate].valueDate = "2026-04-02"
+* input[setting].type.text = "入外区分"
+* input[setting].valueString = "入院"
+* input[category].type.text = "区分"
+* input[category].valueString = "定期"
+* input[medicine][0].type.text = "薬剤"
+* input[medicine][0].valueString = "メトホルミン塩酸塩錠250mg"
+* input[medicine][1].type.text = "薬剤"
+* input[medicine][1].valueString = "プレドニゾロン錠5mg"
+* input[department].type.text = "診療科"
+* input[department].valueReference = Reference(Organization/example-department)
+* input[department].valueReference.display = "内科"
+* executionPeriod.start = "2026-04-01T12:00:00+09:00"
+* executionPeriod.end = "2026-04-01T14:10:00+09:00"
+* note.authorReference = Reference(Practitioner/example-pharmacist)
+* note.authorReference.display = "薬剤 花子"
+* note.time = "2026-04-01T14:10:00+09:00"
+* note.text = "監査しました。"
+* output[result].type.text = "監査結果"
+* output[result].valueCodeableConcept = http://fhir-client.local/CodeSystem/rx-verification-result#intervened "介入あり"
+* output[interventionType].type.text = "介入種別"
+* output[interventionType].valueCodeableConcept = http://fhir-client.local/CodeSystem/pharmacist-intervention-type#renal "腎機能"
+* output[interventionContent].type.text = "介入内容"
+* output[interventionContent].valueString = "eGFR 40 のためメトホルミンの減量を提案"
+* output[outcome].type.text = "処方医の対応"
+* output[outcome].valueCodeableConcept = http://fhir-client.local/CodeSystem/rx-intervention-outcome#order-changed "処方変更"
+
+Instance: example-regimen-decision-task
+InstanceOf: FC_RegimenDecisionTask
+Usage: #example
+Title: "化学療法の投与可否 Task の例(実施可)"
+Description: "mFOLFOX6 C1 Day1 の注射の日オーダーを、投与日の検査値を見て実施可にした記録。"
+* status = #completed
+* intent = #order
+* code = $task-code#chemo-go "投与可否"
+* code.text = "投与可否"
+* focus = Reference(ServiceRequest/example-injection-order)
+* basedOn = Reference(ServiceRequest/example-injection-order)
+* for = Reference(Patient/example-patient)
+* requester = Reference(Practitioner/example-practitioner)
+* owner = Reference(Practitioner/example-practitioner)
+* owner.display = "山田 一郎"
+* description = "mFOLFOX6 C1 Day1 実施可"
+* authoredOn = "2026-04-08T09:30:00+09:00"
+* lastModified = "2026-04-08T09:30:00+09:00"
+* executionPeriod.start = "2026-04-08T09:30:00+09:00"
+* executionPeriod.end = "2026-04-08T09:30:00+09:00"
+* input[date].type.text = "投与日"
+* input[date].valueDate = "2026-04-08"
+* input[version].type.text = "オーダー版"
+* input[version].valueString = "3"
+* input[regimen].type.text = "レジメン"
+* input[regimen].valueString = "mFOLFOX6 C1 Day1"
+* output[check][0].type.text = "投与前チェック"
+* output[check][0].valueString = "好中球数 2.1 10^3/uL(1.5 以上) 2026-04-08 適合"
+* output[check][1].type.text = "投与前チェック"
+* output[check][1].valueString = "血小板数 18.2 10^4/uL(7.5 以上) 2026-04-08 適合"
+* note.authorReference = Reference(Practitioner/example-practitioner)
+* note.authorReference.display = "山田 一郎"
+* note.time = "2026-04-08T09:30:00+09:00"
+* note.text = "体調良好、予定どおり投与"

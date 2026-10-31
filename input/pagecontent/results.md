@@ -51,6 +51,7 @@
 - `result` = セクションごとの Observation([FC_PathoFindingObservation](StructureDefinition-fc-patho-finding-observation.html)、LOINC 22634-0 肉眼所見 / 22635-7 顕微鏡所見 / 22637-3 診断 / 10157-6 採取法・検体処理法)。細胞診の診断は `patho-cyto-judgement` と component 推定病変。
 - `specimen` = 検体(臓器・検体タイプ・実採取日)。検体が 1 件のときだけ Observation.specimen も指します。
 - 画像は `patho-report-image`(kind + image)。
+- 診断(組織診・術中迅速)をテンプレート(シノプティックレポート。同梱は patho-synoptic-tnm-01 固形がん共通 TNM / patho-synoptic-colon-01 大腸癌)から記載したときは、`patho-diagnosis-response` が記入内容の QuestionnaireResponse を指し、診断の Observation の `valueString` にはその平文が入ります。QR はレポートと同じ transaction で作り、紐付けを外すと消します(レポートの削除でも消す)。テンプレートの項目は `pathology-synoptic` の `item.code` を持ち、院内がん登録の初期値(形態コード・グレード・病期)はこのコードで回答から値を拾います。レポートが指す QR はカルテの時系列に単独のカードとして出しません。
 
 ### JP Core との関係
 

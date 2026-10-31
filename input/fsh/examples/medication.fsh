@@ -22,12 +22,13 @@ Description: "処方オーダー ヘッダの例"
 * orderDetail[1].extension[medicationRequest].valueReference = Reference(MedicationRequest/example-prescription-medication-request-supplementary)
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderWard].valueReference = Reference(Location/example-ward)
+* extension[doseBasis].valueCode = #single
 
 Instance: example-prescription-medication-request
 InstanceOf: FC_PrescriptionMedicationRequest
 Usage: #example
 Title: "処方の薬剤行の例"
-Description: "処方の薬剤行の例"
+Description: "1 日 3 回の内服。1 回量 1 錠(doseQuantity)と 1 日量 3 錠(rateRatio)。"
 * status = #active
 * intent = #order
 * identifier[rpNumber].system = $mhlw-RPGroupNumber
@@ -44,8 +45,11 @@ Description: "処方の薬剤行の例"
 * dosageInstruction.timing.code.coding[usage] = $medicine-usage#1013044400000000 "1日3回朝昼夕食後"
 * dosageInstruction.timing.code.coding[basicCategory] = $medicine-usage-basic-category#1 "内服"
 * dosageInstruction.timing.code.text = "1日3回朝昼夕食後"
-* dosageInstruction.doseAndRate.doseQuantity.value = 3
+* dosageInstruction.doseAndRate.doseQuantity.value = 1
 * dosageInstruction.doseAndRate.doseQuantity.unit = "錠"
+* dosageInstruction.doseAndRate.rateRatio.numerator.value = 3
+* dosageInstruction.doseAndRate.rateRatio.numerator.unit = "錠"
+* dosageInstruction.doseAndRate.rateRatio.denominator = 1 'd' "日"
 * dispenseRequest.expectedSupplyDuration = 14 'd' "日"
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderWard].valueReference = Reference(Location/example-ward)
@@ -72,7 +76,7 @@ Instance: example-outpatient-prescription-medication-request
 InstanceOf: FC_PrescriptionMedicationRequest
 Usage: #example
 Title: "処方の薬剤行の例(後発品変更不可・調剤指示)"
-Description: "銘柄を指定した外来処方の行。後発品変更不可(患者希望)と、RP の調剤指示(一包化・粉砕)を持つ。"
+Description: "銘柄を指定した外来処方の行。用量を力価(原薬量 mg)で指示し、後発品変更不可(患者希望)と、RP の調剤指示(一包化・粉砕)を持つ。"
 * status = #active
 * intent = #order
 * identifier[rpNumber].system = $mhlw-RPGroupNumber
@@ -89,8 +93,12 @@ Description: "銘柄を指定した外来処方の行。後発品変更不可(�
 * dosageInstruction.timing.code.coding[usage] = $medicine-usage#1013044400000000 "1日3回朝昼夕食後"
 * dosageInstruction.timing.code.coding[basicCategory] = $medicine-usage-basic-category#1 "内服"
 * dosageInstruction.timing.code.text = "1日3回朝昼夕食後"
-* dosageInstruction.doseAndRate.doseQuantity.value = 3
-* dosageInstruction.doseAndRate.doseQuantity.unit = "錠"
+* dosageInstruction.doseAndRate.type = $mhlw-MedicationIngredientStrengthStrengthType#2 "原薬量"
+* dosageInstruction.doseAndRate.doseQuantity.value = 250
+* dosageInstruction.doseAndRate.doseQuantity.unit = "mg"
+* dosageInstruction.doseAndRate.rateRatio.numerator.value = 750
+* dosageInstruction.doseAndRate.rateRatio.numerator.unit = "mg"
+* dosageInstruction.doseAndRate.rateRatio.denominator = 1 'd' "日"
 * dispenseRequest.expectedSupplyDuration = 28 'd' "日"
 * dispenseRequest.extension[instructionForDispense][0].valueCodeableConcept = $JAMI-DispensePreparationMethod#OP "一包化"
 * dispenseRequest.extension[instructionForDispense][1].valueCodeableConcept = $JAMI-DispensePreparationMethod#C "粉砕"
@@ -102,7 +110,7 @@ Instance: example-prescription-medication-request-supplementary
 InstanceOf: FC_PrescriptionMedicationRequest
 Usage: #example
 Title: "処方の薬剤行の例(補足用法・不均等投与)"
-Description: "処方の薬剤行の例(補足用法・不均等投与)"
+Description: "不均等投与の行。各回の量は補足用法に持ち、量は 1 日量(rateRatio)だけで doseQuantity を持たない。"
 * status = #active
 * intent = #order
 * identifier[rpNumber].system = $mhlw-RPGroupNumber
@@ -118,8 +126,9 @@ Description: "処方の薬剤行の例(補足用法・不均等投与)"
 * dosageInstruction.timing.code.coding[usage] = $medicine-usage#1012040400000000 "1日2回朝夕食後"
 * dosageInstruction.timing.code.coding[basicCategory] = $medicine-usage-basic-category#1 "内服"
 * dosageInstruction.timing.code.text = "1日2回朝夕食後"
-* dosageInstruction.doseAndRate.doseQuantity.value = 4.5
-* dosageInstruction.doseAndRate.doseQuantity.unit = "錠"
+* dosageInstruction.doseAndRate.rateRatio.numerator.value = 4.5
+* dosageInstruction.doseAndRate.rateRatio.numerator.unit = "錠"
+* dosageInstruction.doseAndRate.rateRatio.denominator = 1 'd' "日"
 * dosageInstruction.additionalInstruction[0].coding = $JAMI-supplementary-usage#W0100100 "毎週月・木曜日"
 * dosageInstruction.additionalInstruction[0].text = "毎週月・木曜日"
 * dosageInstruction.additionalInstruction[1].coding = $JAMI-supplementary-usage#V13.5NNN "朝 3.5錠"
@@ -223,7 +232,7 @@ Instance: example-medication-administration
 InstanceOf: FC_MedicationAdministration
 Usage: #example
 Title: "薬剤投与(与薬)の例"
-Description: "1 日 3 回・1 日量 3 錠の処方の、朝の 1 回ぶん(1 錠)の与薬。"
+Description: "1 回量 1 錠・1 日量 3 錠の処方の、朝の 1 回ぶん(1 錠)の与薬。"
 * status = #completed
 * subject = Reference(Patient/example-patient)
 * partOf = Reference(Procedure/example-oral-administration-procedure)
@@ -249,6 +258,11 @@ Description: "注射 実施記録の例"
 * performedPeriod.start = "2026-04-02T10:05:00+09:00"
 * performedPeriod.end = "2026-04-02T18:30:00+09:00"
 * performer.actor = Reference(Practitioner/example-practitioner)
+* extension[verification].extension[status].valueCode = #verified
+* extension[verification].extension[patient].valueCode = #matched
+* extension[verification].extension[performer].valueCode = #login
+* extension[verification].extension[rp].valueString = "1"
+* extension[verification].extension[at].valueDateTime = "2026-04-02T10:04:00+09:00"
 
 Instance: example-brought-medication
 InstanceOf: FC_BroughtMedication

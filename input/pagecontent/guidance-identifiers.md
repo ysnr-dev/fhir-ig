@@ -54,6 +54,12 @@ fhir-client が `identifier.system` / `accessionIdentifier.system` / `requisitio
 | `urn:dicom:uid` | StudyInstanceUID(ImagingStudy.identifier、値は `urn:oid:...`) |
 | `http://e-path.jp/fhir/ePath/IdSystem/...` | クリニカルパスの各階層の ID([クリニカルパス](pathway.html)) |
 
+#### 待合表示板
+
+| URI | 置く場所 | 値 |
+|---|---|---|
+| `http://fhir-client.local/identifier/reception-number` | Appointment.identifier | 受付番号。受付のたびに backend が払い出す当日の連番(受付取消で外す)。レセコンから取り込んだ受付はレセコンの受付 ID(先頭のゼロを除く)を backend が書く。この system だけ `identifier` が小文字 |
+
 #### レセプトコンピュータ連携(backend が書く)
 
 | URI | 置く場所 | 値 |

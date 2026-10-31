@@ -82,6 +82,8 @@ pages:
       title: 栄養指導
     order-medication-guidance.md:
       title: 服薬指導
+    order-medical-management.md:
+      title: 指導・管理料
     order-set-pathway.md:
       title: オーダーセット・パス適用の印
   medication.md:

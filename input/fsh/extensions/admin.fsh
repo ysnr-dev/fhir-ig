@@ -103,6 +103,22 @@ Context: Appointment
 * insert FCMeta
 * value[x] only dateTime
 
+Extension: AppointmentBoardCalledAt
+Id: appointment-board-called-at
+Title: "待合表示板に呼び出した時刻"
+Description: "カルテの「患者呼出」で待合表示板に受付番号を呼び出した時刻。呼び直すたびに上書きし、予約の status は変えない。"
+Context: Appointment
+* insert FCMeta
+* value[x] only dateTime
+
+Extension: OutpatientBoardCall
+Id: outpatient-board-call
+Title: "待合表示板への呼出の有無"
+Description: "診察開始の確認で「呼出なし」を選んだ外来受診にだけ valueBoolean = false で付く。待合表示板はこの診察の受付番号を「お呼び出し中」に出さない。拡張の無い診察は呼び出したものとして扱う。"
+Context: Encounter
+* insert FCMeta
+* value[x] only boolean
+
 Extension: ScheduleSlotPattern
 Id: schedule-slot-pattern
 Title: "予約枠の生成パターン"

@@ -27,6 +27,7 @@ Description: """処方のヘッダ ServiceRequest。
 - orderDetail は薬剤行ごとに 1 件(text = \"RP{n}-{m}\"、prescription-medication-request 拡張で MedicationRequest を指す)。
 - encounter は入院処方のみ。
 - 薬剤行の MedicationRequest は basedOn でこのヘッダを指す。削除は `MedicationRequest?based-on=ServiceRequest/{id}` の条件付き削除。
+- 用量を 1 回量で入力した処方は prescription-dose-basis 拡張(valueCode = single)を持つ。拡張の無い処方は 1 日量で入力したもの。区分は入力欄の意味だけで、薬剤行の量の形は変わらない。
 - レジメンの日オーダーとして出したときは requisition(regimen-instance)と regimen-order 拡張が付く。"""
 * category[orderType] = $order-type#prescription "処方"
 * category[setting] 1..1
@@ -44,7 +45,9 @@ Description: """処方のヘッダ ServiceRequest。
 * orderDetail.text ^short = "RP{n}-{m}"
 * orderDetail.extension contains PrescriptionMedicationRequest named medicationRequest 1..1
 * requisition.system ^short = "regimen-instance(レジメンの日オーダー)/ order-set-instance / pathway-instance"
-* extension contains RegimenOrder named regimenOrder 0..1
+* extension contains
+    RegimenOrder named regimenOrder 0..1 and
+    PrescriptionDoseBasis named doseBasis 0..1
 
 Profile: FC_PrescriptionMedicationRequest
 Parent: MedicationRequest
@@ -55,7 +58,10 @@ Description: """処方の薬剤 1 行。JP Core の JP_MedicationRequest を意�
 - identifier: RP 番号(Medication-RPGroupNumber)と RP 内連番(MedicationAdministrationIndex)。同じ RP 番号の行が 1 つの RP。用法・日数・回数は RP 内の全行に複製する。
 - basedOn = 処方ヘッダ。authoredOn はヘッダと同じ。
 - medicationCodeableConcept: 銘柄は medicine-code(レセプト電算)+ YJ コード、一般名処方は MedicationGeneralOrderCode のみ。text = 薬剤名。
-- dosageInstruction[0]: timing.code = 用法(medicine-usage 16 桁 + medicine-usage-basic-category + text)、doseQuantity = 用量({value, unit}。system 無し)。用量の意味は用法で変わる: 内服(頓用以外)は 1 日量(不均等投与では各回の量の合計)、頓用は 1 回量、外用などは全量。
+- dosageInstruction[0]: timing.code = 用法(medicine-usage 16 桁 + medicine-usage-basic-category + text)。doseAndRate[0] の量はいずれも {value, unit}(system 無し)で、意味は用法で変わる:
+  - 内服(頓用以外): doseQuantity = 1 回量、rateRatio = 1 日量(JP Core の JP_MedicationRatio_DosePerDay。numerator = 1 日量、denominator = 1 日(UCUM d))。1 回量は 1 日量と 1 日の服用回数(用法コード 4 桁目)で換算し、小数第 3 位で丸める。不均等投与(各回の量は補足用法)と回数の分からない用法(4 桁目が Z など)は doseQuantity を持たず rateRatio だけ。
+  - 頓用: doseQuantity = 1 回量。外用など(日数を持たないもの): doseQuantity = 全量。
+  - 量を力価(原薬量)で指示した行は doseAndRate.type = JP Core の力価区分 2「原薬量」(単位は mg など)。type の無い量は製剤量(薬価算定単位)。
 - additionalInstruction は 補足用法 → 不均等投与(服用順)→ 用法コメント(text のみ)の順。補足用法・不均等投与は JAMI 補足用法コード(urn:oid:1.2.392.200250.2.2.20.22、8 桁)の coding + 同じ文言の text: 日数間隔 `I{服用日数}{休薬日数}00000`、曜日 `W` + 日〜土の 0/1 を 7 桁、日付 `D{月(0 = 毎月)}{日…}`(1 コード 6 日まで)、期間内回数 `C{Y|M|W}{回数}00000`、不均等投与 `V{n 回目}{量}` を N で 8 桁に埋める(例 V13.5NNN)。
 -頓用(用法コード 3 桁目 = 5)は asNeededBoolean = true、timing.repeat.count = 回数。
 - dispenseRequest.expectedSupplyDuration = 投与日数(内服・非頓用のみ、UCUM d)。
@@ -92,6 +98,10 @@ Description: """処方の薬剤 1 行。JP Core の JP_MedicationRequest を意�
 * dosageInstruction.timing.code.coding[basicCategory].system = $medicine-usage-basic-category
 * dosageInstruction.additionalInstruction.coding.system = $JAMI-supplementary-usage
 * dosageInstruction.asNeeded[x] only boolean
+* dosageInstruction.doseAndRate 0..1
+* dosageInstruction.doseAndRate.type from $JP_MedicationIngredientStrengthStrengthType_VS (required)
+* dosageInstruction.doseAndRate.rate[x] only Ratio
+* dosageInstruction.doseAndRate.rateRatio ^short = "1 日量(JP_MedicationRatio_DosePerDay の形。numerator は unit のみで UCUM code を持たない)"
 * dispenseRequest.extension contains $JP_MedicationRequest_DispenseRequest_InstructionForDispense named instructionForDispense 0..4
 * dispenseRequest.extension[instructionForDispense].valueCodeableConcept.coding 1..1
 * dispenseRequest.extension[instructionForDispense].valueCodeableConcept.coding.system = $JAMI-DispensePreparationMethod
@@ -148,7 +158,7 @@ dosageInstruction[0]:
 - text = 要約。timing.event[] = 投与開始時刻。
 - extension: injection-usage-type(点滴 / ワンショット)、JP_MedicationDosage_Line(injection-line)、injection-scheduled-period(投与時刻ごとの開始・終了)。
 - route = JP Core route-codes(IV / IM / SC / ID / IA / IT / IP)、site = JAMI 部位コード(urn:oid:1.2.392.200250.2.2.20.32)、method = JAMI 詳細用法(urn:oid:1.2.392.200250.2.2.20.40)。
-- doseAndRate: doseQuantity と、点滴のときは rateQuantity(mL/h、UCUM)。インスリン(量の単位が「単位」の薬剤)の doseQuantity は UCUM [iU] を持つ。
+- doseAndRate: doseQuantity と、点滴のときは rateQuantity(mL/h、UCUM)。インスリン(量の単位が「単位」の薬剤)の doseQuantity は UCUM [iU] を持つ。量を力価(原薬量)で指示した行は doseAndRate.type = JP Core の力価区分 2「原薬量」(インスリンには付けない)。
 - インスリンのスケール指示は insulin-scale 拡張。スケールのみの指示は doseQuantity を持たず doseRange(施行量の最小〜最大、[iU])で、text にスケールの要約を足す。
 - additionalInstruction[0].text = 用法コメント。"""
 * insert FCMeta
@@ -177,6 +187,7 @@ dosageInstruction[0]:
 * dosageInstruction.route.coding.system = $JP_route-codes
 * dosageInstruction.site.coding.system = $JAMI-site
 * dosageInstruction.method.coding.system = $JAMI-method
+* dosageInstruction.doseAndRate.type from $JP_MedicationIngredientStrengthStrengthType_VS (required)
 * requester only Reference(FC_Practitioner)
 * extension contains
     OrderDepartment named orderDepartment 0..1 and
@@ -214,7 +225,7 @@ Description: """薬剤の投与記録。実施記録の Procedure ハブ(与薬 
 - status: completed(注射の途中中止は stopped、麻酔の持続投与中は in-progress)。
 - medicationCodeableConcept = medicine-code + YJ(輸血製剤は transfusion-product)。
 - request = 元の MedicationRequest(オーダーに無い薬剤を投与したときは無し)。
-- effectiveDateTime または effectivePeriod。dosage の route / site / method / rateQuantity はオーダーから複製。dose は投与した量で、与薬では処方の用量(内服は 1 日量)をその枠の 1 回量に割ったもの(不均等投与はその枠の量)。
+- effectiveDateTime または effectivePeriod。dosage の route / site / method / rateQuantity はオーダーから複製。dose は投与した量で、与薬では処方の 1 回量(doseQuantity。1 日量しか持たない明細は 1 日量 ÷ 1 日の服用回数)、不均等投与はその枠の量。
 - 注射のインスリンは dose に UCUM [iU] を持つ(経過表はこれでインスリンの行を作る)。スケールの薬剤は 0 単位でも dose を残し、supportingInformation = スケールに使った測定値(血糖値または主食の摂取量の Observation)、note = 手入力した主食の摂取量・フリースケールで選んだ行(「スケール: 条件」)・案内量と変えた理由。
 - medication-lot-number = 薬剤のロット番号(薬剤付加情報マスタでロット管理にした薬。注射・処置・手術・内視鏡・放射線の実施入力と、ロット管理画面の後入力)。輸血製剤は transfusion-lot-number。
 - JP_MedicationAdministration は RP 内連番の identifier を必須とするが、アプリは identifier を付けないため base から派生する(既知の非準拠)。"""
@@ -236,9 +247,9 @@ Description: """入院時の持参薬。薬剤ごとに 1 件の MedicationState
 
 - category = medication-statement-category#community。context = 入院 Encounter。informationSource = 登録した職員。
 - status: active(未鑑別・未判断・継続)/ on-hold(休止)/ stopped(中止)/ not-taken / completed(退院時)/ entered-in-error。
-- medicationCodeableConcept は処方と同じ系、同定できないときは text のみ。dosage[0] は処方と同じ形(自由記載の用法は timing.code.text)だが、doseQuantity は 1 回量(処方の内服は 1 日量)。effectivePeriod.end = 最終服用。
+- medicationCodeableConcept は処方と同じ系、同定できないときは text のみ。dosage[0] は処方と同じ形(用法を選んだ内服は doseQuantity = 1 回量・rateRatio = 1 日量、自由記載の用法は timing.code.text で doseQuantity = 1 回量のみ)。effectivePeriod.end = 最終服用。
 - 登録時の情報は brought-medication-info、薬剤部の鑑別は brought-medication-identification、医師の判断は brought-medication-decision(内容は statusReason = brought-medication-decision CodeSystem)。
-- 「継続」は処方区分 brought の院内処方を同じ transaction で作り、decision.convertedOrder がそれを指す。処方の用量は、内服(頓用以外)では 1 回量 × 1 日の服用回数(1 日量)にする。
+- 「継続」は処方区分 brought の院内処方を同じ transaction で作り、decision.convertedOrder がそれを指す。処方は 1 日量で入力した形(prescription-dose-basis 無し)で作り、内服(頓用以外)の 1 日量は 1 回量 × 1 日の服用回数にする。
 - JP_MedicationStatement は dosage の doseQuantity に UCUM code を要求するが、アプリは unit 文字列だけを持つため base から派生する(既知の非準拠)。"""
 * insert FCMeta
 * subject only Reference(FC_Patient)
@@ -261,8 +272,8 @@ Description: """レジメンの適用(コース全体)を表す ServiceRequest�
 
 - **intent = plan**。status: active / on-hold / revoked(中止)/ completed。
 - category = chemo-regimen + 入院・外来区分。code = レジメンコード(regimen)。identifier = regimen-instance(uuid)。instantiatesUri = `http://fhir-client.local/regimen/{code}`。
-- occurrenceDateTime = 第 1 サイクルの Day 1。
-- regimen 拡張にサイクル日数・治療日数・予定サイクル数(任意。無ければ継続)・体表面積・身長・体重、中止・完了の記録。
+- occurrenceDateTime = 第 1 サイクルの Day 1。日オーダーを移動して最初の投与日が変わると、同じ transaction でこの日付も合わせる。
+- regimen 拡張にサイクル日数・治療日数・予定サイクル数(任意。無ければ継続)・体表面積・身長・体重、中止・完了の記録。体表面積・身長・体重と入外区分(category[setting])は直近に登録したクールの値で、クールを追加登録したときに値が変わっていれば同じ transaction で書き換える(クールごとの値は日オーダーの regimen-order 拡張に残る)。
 - 各サイクル・各日の注射 / 処方は通常の注射 / 処方オーダーで、requisition = regimen-instance、regimen-order 拡張でこの適用を指す。化学療法の予約 Appointment は日オーダーを basedOn で指す。"""
 * insert FCMeta
 * insert OrderHeaderCommonRules

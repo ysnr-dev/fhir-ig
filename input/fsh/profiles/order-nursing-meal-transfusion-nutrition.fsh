@@ -151,3 +151,17 @@ Description: "医師から薬剤師への服薬指導の依頼。明細 ServiceR
 * extension contains
     MedicationGuidanceOrderEnd named orderEnd 0..1 MS and
     MedicationGuidanceTargetDrugs named targetDrugs 0..1
+
+Profile: FC_MedicalManagementOrder
+Parent: FC_OrderHeader
+Id: fc-medical-management-order
+Title: "指導・管理料オーダー"
+Description: "医学管理料・在宅の算定の記録。部門が受けて実施する種別ではなく、医師が「この日に算定した」ことを記録するので、登録と同時に status = completed にし、進捗 Task は作らない。明細 ServiceRequest は無く、算定する項目ごとの実施記録(Procedure のハブ、加算はハブの子)を同じ transaction で書く。code.text = 項目名のまとめ(「項目名」「項目名 ほかn件」)、occurrenceDateTime = 算定日、note = 備考(実施記録の note は会計でフリーコメントとして送られるので、備考はこのヘッダにだけ置く)。"
+* category[orderType] = $order-type#medical-management "指導・管理料"
+* status = #completed
+* code 1..1 MS
+* code.coding 0..0
+* code.text 1..1
+* occurrenceDateTime 1..1
+* occurrenceDateTime ^short = "算定日"
+* note 0..1

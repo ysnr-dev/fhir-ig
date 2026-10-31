@@ -285,3 +285,4 @@ Description: "病理診断レポートの例"
 * specimen = Reference(Specimen/example-patho-result-specimen)
 * result = Reference(Observation/example-patho-finding-observation)
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
+* extension[diagnosisResponse].valueReference = Reference(QuestionnaireResponse/example-questionnaire-response)

@@ -401,7 +401,8 @@ Description: """病理診断レポート。JAHIS 病理診断レポート構造�
 - status: preliminary 中間報告 / final 最終報告 / amended 修正報告(確定後の編集保存)。effectiveDateTime = 報告日(検体の採取日ではない)。issued と performer は持たない。
 - basedOn = 病理オーダーのヘッダ(オーダーに紐付けずに登録した結果では持たない)。specimen[] = 検体(臓器・検体タイプ・実採取日)。
 - result[] = 肉眼所見(LOINC 22634-0)/ 顕微鏡所見(22635-7)/ 診断(22637-3)/ 採取法・検体処理法(10157-6)の Observation。細胞診の診断は valueCodeableConcept(patho-cyto-judgement)と component 推定病変。
-- 画像は patho-report-image(Binary は同じ transaction)、order-department。"""
+- 画像は patho-report-image(Binary は同じ transaction)、order-department。
+- 診断をテンプレート(シノプティックレポート: patho-synoptic-tnm-01 / patho-synoptic-colon-01 など)から記載したときは patho-diagnosis-response が記入内容の QuestionnaireResponse を指す。"""
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * category 2..2
@@ -422,7 +423,8 @@ Description: """病理診断レポート。JAHIS 病理診断レポート構造�
 * result only Reference(FC_PathoFindingObservation)
 * extension contains
     OrderDepartment named orderDepartment 0..1 and
-    PathoReportImage named image 0..*
+    PathoReportImage named image 0..* and
+    PathoDiagnosisResponse named diagnosisResponse 0..1
 
 Profile: FC_PathoResultSpecimen
 Parent: $JP_Specimen_Common

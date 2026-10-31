@@ -22,6 +22,7 @@ Description: "ServiceRequest.category の先頭要素、および実施記録 Pr
 * #transfusion "輸血"
 * #nutrition-guidance "栄養指導"
 * #medication-guidance "服薬指導"
+* #medical-management "指導・管理料"
 * #injection "注射"
 * #chemo-regimen "化学療法"
 * #anesthesia-chart "麻酔チャート"
@@ -110,6 +111,8 @@ Description: "Task.code。部門進捗 Task(オーダーの部門側の進捗)�
 * #ews-alert "早期警告"
 * #antimicrobial-notification "特定抗菌薬の届出"
 * #followup-recommendation "フォロー推奨"
+* #rx-verification "処方監査"
+* #chemo-go "投与可否"
 
 ValueSet: TaskCodeVS
 Id: task-code-vs

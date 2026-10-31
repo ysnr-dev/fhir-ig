@@ -160,6 +160,23 @@ Description: "服薬指導の 1 回の実施。入院中に週ごとに積み上
     MedicationGuidanceUnderstanding named understanding 0..1 and
     MedicationGuidanceRecord named record 0..1
 
+Profile: FC_MedicalManagementProcedure
+Parent: FC_ProcedureHub
+Id: fc-medical-management-procedure
+Title: "指導・管理料 実施記録"
+Description: "指導・管理料オーダーで算定する項目 1 つ(ハブ)と、その加算(partOf = ハブ)。オーダーの登録・更新と同じ transaction で書き、編集では同じコードの記録を PUT で使い回す(会計の送り直しで同じ剤と分かるように)。外した項目・加算の記録は消す(子 → ハブの順)。code = レセ電算の診療行為コード(medical-management-procedure-code)+ text = 名称、performedDateTime = 算定日、basedOn = ヘッダ(加算も同じヘッダを指す)、performer.actor = 指示医師、order-department = 依頼科。note は持たない。医事会計は他部門と同じく実施記録から剤を組む(項目 1 つ = 1 剤)。Task は変えない。"
+* category.coding[orderType] = $order-type#medical-management "指導・管理料"
+* status = #completed
+* basedOn 1..1
+* basedOn only Reference(FC_MedicalManagementOrder)
+* code 1..1
+* code.coding 1..1
+* code.coding.system = "http://fhir-client.local/CodeSystem/medical-management-procedure-code"
+* code.text 1..1
+* performed[x] only dateTime
+* note 0..0
+* extension contains OrderDepartment named orderDepartment 0..1
+
 Profile: FC_RadiotherapyFractionProcedure
 Parent: FC_ProcedureHub
 Id: fc-radiotherapy-fraction-procedure
@@ -223,10 +240,11 @@ Profile: FC_InjectionProcedure
 Parent: FC_ProcedureHub
 Id: fc-injection-procedure
 Title: "注射 実施記録"
-Description: "注射の実施(ハブ)。category = order-type#injection、code.text = 注射。status: completed / stopped(途中で中止)/ not-done(実施せず)。basedOn = その日の注射 ServiceRequest。performedPeriod。薬剤ごとの MedicationAdministration(status = completed / stopped、request = MedicationRequest、投与時に追加した薬剤は request 無し)がぶら下がる。"
+Description: "注射の実施(ハブ)。category = order-type#injection、code.text = 注射。status: completed / stopped(途中で中止)/ not-done(実施せず)。basedOn = その日の注射 ServiceRequest。performedPeriod。薬剤ごとの MedicationAdministration(status = completed / stopped、request = MedicationRequest、投与時に追加した薬剤は request 無し)がぶら下がる。施設設定で3点認証を出すときは、照合の結果を injection-verification 拡張に持つ。"
 * category.coding[orderType] = $order-type#injection "注射"
 * basedOn only Reference(FC_InjectionOrder)
 * performed[x] only Period
+* extension contains InjectionVerification named verification 0..1
 
 Profile: FC_NursingActionProcedure
 Parent: Procedure

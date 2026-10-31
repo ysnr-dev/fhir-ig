@@ -11,7 +11,7 @@ fhir-client が使うコードシステムは 3 種類に分かれます。
 ### system を持たない code
 
 `valueCode`(code 型)で持つ拡張(細菌検査の目的、食事のタイミング、レジメン中止理由など)は、インスタンスの JSON に system が現れません。
-本 IG ではこれらのコードを収載するために `http://fhir-client.local/CodeSystem/<名前>` の CodeSystem を定義していますが、その URI はバインド用で、アプリの出力には現れません(`micro-exam-purpose`、`radiotherapy-phase-status`、`meal-timing`、`meal-fasting-reason`、`meal-order-link-kind`、`meal-order-end-reason`、`brought-medication-substitution`、`regimen-discontinuation-reason`、`treatment-context-type`、`questionnaire-organization-field`、`questionnaire-practitioner-field`)。
+本 IG ではこれらのコードを収載するために `http://fhir-client.local/CodeSystem/<名前>` の CodeSystem を定義していますが、その URI はバインド用で、アプリの出力には現れません(`micro-exam-purpose`、`radiotherapy-phase-status`、`meal-timing`、`meal-fasting-reason`、`meal-order-link-kind`、`meal-order-end-reason`、`brought-medication-substitution`、`regimen-discontinuation-reason`、`treatment-context-type`、`questionnaire-organization-field`、`questionnaire-practitioner-field`、`prescription-dose-basis`、`injection-verification-status`、`injection-verification-patient`、`injection-verification-performer`)。
 
 ### 外部標準の使い方
 

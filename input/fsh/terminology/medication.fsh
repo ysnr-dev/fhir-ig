@@ -148,3 +148,56 @@ Id: substitution-not-allowed-reason-vs
 Title: "後発品変更不可の理由 ValueSet"
 Description: "後発品変更不可の理由 ValueSet。"
 * insert AllOf(SubstitutionNotAllowedReasonCS)
+
+CodeSystem: InjectionVerificationSkipReasonCS
+Id: injection-verification-skip-reason
+Title: "注射の3点認証をスキップした理由"
+Description: "injection-verification 拡張の reason。"
+* insert EnumCS
+* #emergency "緊急・急変"
+* #no-wristband "リストバンド未装着・読取不可"
+* #no-label "ラベル未発行・読取不可"
+* #scanner-unavailable "リーダー不調"
+* #no-practitioner "ログインに医療従事者が無い"
+* #other "その他"
+
+ValueSet: InjectionVerificationSkipReasonVS
+Id: injection-verification-skip-reason-vs
+Title: "注射の3点認証をスキップした理由 ValueSet"
+Description: "注射の3点認証をスキップした理由 ValueSet。"
+* insert AllOf(InjectionVerificationSkipReasonCS)
+
+CodeSystem: RxVerificationResultCS
+Id: rx-verification-result
+Title: "処方監査の結果"
+Description: "処方監査 Task(rx-verification)の output「監査結果」。"
+* insert EnumCS
+* #no-issue "問題なし"
+* #intervened "介入あり"
+
+ValueSet: RxVerificationResultVS
+Id: rx-verification-result-vs
+Title: "処方監査の結果 ValueSet"
+Description: "処方監査の結果 ValueSet。"
+* insert AllOf(RxVerificationResultCS)
+
+CodeSystem: RxInterventionOutcomeCS
+Id: rx-intervention-outcome
+Title: "薬剤師の介入に対する処方医の対応"
+Description: "処方監査 Task(rx-verification)の output「処方医の対応」。"
+* insert EnumCS
+* #order-changed "処方変更"
+* #unchanged "変更なし"
+* #cancelled "中止"
+
+ValueSet: RxInterventionOutcomeVS
+Id: rx-intervention-outcome-vs
+Title: "薬剤師の介入に対する処方医の対応 ValueSet"
+Description: "薬剤師の介入に対する処方医の対応 ValueSet。"
+* insert AllOf(RxInterventionOutcomeCS)
+
+CodeSystem: PharmacistInterventionTypeCS
+Id: pharmacist-intervention-type
+Title: "薬剤師の介入種別"
+Description: "処方監査 Task(rx-verification)の output「介入種別」。backend のマスタ(pharmacist_intervention_types。seed は dose 用量 / interaction 相互作用 / duplication 重複投与 / renal 腎機能 / hepatic 肝機能 / allergy アレルギー・禁忌 / usage 用法・投与経路 / duration 投与期間・日数 / compatibility 配合変化 / other その他)で、code と display はマスタのコードと名称。"
+* insert MasterCS

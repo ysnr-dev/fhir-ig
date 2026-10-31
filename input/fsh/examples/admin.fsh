@@ -99,6 +99,9 @@ Description: "予約の例(診察終了)"
 * reasonReference = Reference(Condition/example-condition)
 * extension[checkedInAt].valueDateTime = "2026-04-03T08:50:00+09:00"
 * extension[visitKind].valueCode = #revisit
+* extension[boardCalledAt].valueDateTime = "2026-04-03T09:04:00+09:00"
+* identifier[receptionNumber].system = "http://fhir-client.local/identifier/reception-number"
+* identifier[receptionNumber].value = "12"
 
 Instance: example-outpatient-encounter
 InstanceOf: FC_OutpatientEncounter
@@ -120,8 +123,9 @@ Instance: example-outpatient-encounter-paused
 InstanceOf: FC_OutpatientEncounter
 Usage: #example
 Title: "外来受診の例(一時終了)"
-Description: "診察の途中で採血を受けに診察室を離れ(一時終了)、戻って診察を再開し、再び一時終了にしたところ。"
+Description: "診察の途中で採血を受けに診察室を離れ(一時終了)、戻って診察を再開し、再び一時終了にしたところ。診察開始の確認で「呼出なし」を選んだので、待合表示板に呼び出していない。"
 * status = #onleave
+* extension[boardCall].valueBoolean = false
 * class = $v3-ActCode#AMB "ambulatory"
 * subject = Reference(Patient/example-patient)
 * appointment = Reference(Appointment/example-appointment)

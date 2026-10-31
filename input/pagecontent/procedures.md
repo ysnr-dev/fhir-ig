@@ -10,7 +10,7 @@
 - 薬剤は MedicationAdministration(`partOf` → ハブ、`medicationCodeableConcept` = medicine-code + YJ、`dosage.route` = JP Core route-codes)。
 - 測定値は Observation(`partOf` → ハブ)。
 - 取消はリソースを削除します(`entered-in-error` にしない)。放射線治療の照射済みの記録だけは `entered-in-error` にします(照射予定 = preparation の取消は削除)。
-- 検査・処置・手術・輸血・注射の実施は、同じ transaction で部門 Task を進めます(completed など)。リハビリ・栄養指導・服薬指導・看護行為・与薬・放射線治療(照射・治療終了サマリー)は Task を変えません。
+- 検査・処置・手術・輸血・注射の実施は、同じ transaction で部門 Task を進めます(completed など)。リハビリ・栄養指導・服薬指導・指導・管理料・看護行為・与薬・放射線治療(照射・治療終了サマリー)は Task を変えません。
 
 ### 種別ごとのプロファイル
 
@@ -25,11 +25,12 @@
 | リハビリ | [FC_RehabProcedure](StructureDefinition-fc-rehab-procedure.html) | 回ごと、code = 療法種別、単位数 |
 | 栄養指導 | [FC_NutritionGuidanceProcedure](StructureDefinition-fc-nutrition-guidance-procedure.html) | 回ごと、code = 実施区分、指導時間、指導記録(QuestionnaireResponse) |
 | 服薬指導 | [FC_MedicationGuidanceProcedure](StructureDefinition-fc-medication-guidance-procedure.html) | 回ごと、code = 指導種別、performer = 薬剤師、理解度、指導記録(QuestionnaireResponse)、note = 指導内容 |
+| 指導・管理料 | [FC_MedicalManagementProcedure](StructureDefinition-fc-medical-management-procedure.html) | 算定する項目ごと(加算は partOf = 項目)、code = `medical-management-procedure-code`(レセ電算コード)、performedDateTime = 算定日、note は持たない |
 | 放射線治療 照射 | [FC_RadiotherapyFractionProcedure](StructureDefinition-fc-radiotherapy-fraction-procedure.html) | category に `radiotherapy-procedure#fraction`、status preparation → completed / not-done / entered-in-error、performedPeriod(時刻あり)または performedDateTime(日付のみ)、`radiotherapy-fraction` 拡張(fractionNumber はフェーズ内の回数) |
 | 放射線治療 治療終了サマリー | [FC_RadiotherapyCourseSummaryProcedure](StructureDefinition-fc-radiotherapy-course-summary-procedure.html) | category に `#course-summary`、performedPeriod(日付のみ)、outcome、`radiotherapy-course-summary` 拡張 |
 | 輸血 | [FC_TransfusionProcedure](StructureDefinition-fc-transfusion-procedure.html) | バッグごとの MedicationAdministration(単位数・ロット番号)、輸血副作用 Observation |
 | 与薬 | [FC_OralAdministrationProcedure](StructureDefinition-fc-oral-administration-procedure.html) | category = prescription、服用予定ごと(`medication-schedule-slot`)、completed / not-done |
-| 注射 | [FC_InjectionProcedure](StructureDefinition-fc-injection-procedure.html) | completed / stopped / not-done、performedPeriod |
+| 注射 | [FC_InjectionProcedure](StructureDefinition-fc-injection-procedure.html) | completed / stopped / not-done、performedPeriod、3点認証の照合結果(`injection-verification`) |
 | 看護行為 | [FC_NursingActionProcedure](StructureDefinition-fc-nursing-action-procedure.html) | code = 指示の MEDIS 看護行為(16 桁コード + 8 桁管理番号)、identifier = nursing-perform-entry |
 | パスのタスク | [FC_PathwayTaskProcedure](StructureDefinition-fc-pathway-task-procedure.html) | ePath の Procedure。ハブではない |
 

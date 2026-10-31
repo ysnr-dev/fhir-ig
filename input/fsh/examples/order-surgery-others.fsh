@@ -324,3 +324,39 @@ Description: "服薬指導オーダーの例(入院・終了日あり)"
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderEnd].valueDate = "2026-04-30"
 * extension[targetDrugs].valueString = "インスリン アスパルト注 フレックスペン"
+
+Instance: example-medical-management-order
+InstanceOf: FC_MedicalManagementOrder
+Usage: #example
+Title: "指導・管理料オーダーの例"
+Description: "外来で特定疾患療養管理料を算定した記録。登録と同時に completed。"
+* status = #completed
+* intent = #order
+* category[orderType] = $order-type#medical-management "指導・管理料"
+* category[setting] = $prescription-setting#outpatient "外来"
+* code.text = "特定疾患療養管理料"
+* subject = Reference(Patient/example-patient)
+* requester = Reference(Practitioner/example-practitioner)
+* requester.display = "山田 一郎"
+* authoredOn = "2026-04-10T10:40:00+09:00"
+* occurrenceDateTime = "2026-04-10"
+* reasonReference = Reference(Condition/example-condition)
+* extension[orderDepartment].valueReference = Reference(Organization/example-department)
+* extension[orderDepartment].valueReference.display = "内科"
+
+Instance: example-medical-management-procedure
+InstanceOf: FC_MedicalManagementProcedure
+Usage: #example
+Title: "指導・管理料 実施記録の例"
+Description: "算定する項目 1 つの実施記録(ハブ)。"
+* status = #completed
+* category.coding[orderType] = $order-type#medical-management "指導・管理料"
+* code.coding = http://fhir-client.local/CodeSystem/medical-management-procedure-code#113002010 "特定疾患療養管理料"
+* code.text = "特定疾患療養管理料"
+* subject = Reference(Patient/example-patient)
+* basedOn = Reference(ServiceRequest/example-medical-management-order)
+* performedDateTime = "2026-04-10"
+* performer.actor = Reference(Practitioner/example-practitioner)
+* performer.actor.display = "山田 一郎"
+* extension[orderDepartment].valueReference = Reference(Organization/example-department)
+* extension[orderDepartment].valueReference.display = "内科"

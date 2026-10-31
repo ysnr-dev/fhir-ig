@@ -221,3 +221,59 @@ Id: antimicrobial-category-vs
 Title: "特定抗菌薬の区分 ValueSet"
 Description: "特定抗菌薬の区分 ValueSet。"
 * insert AllOf(AntimicrobialCategoryCS)
+
+CodeSystem: PrescriptionDoseBasisCS
+Id: prescription-dose-basis
+Title: "処方の用量の入力区分"
+Description: "処方ヘッダの prescription-dose-basis 拡張の値。アプリが書くのは single だけ(daily は拡張を付けない)。"
+* insert EnumCS
+* #single "1回量"
+* #daily "1日量"
+
+ValueSet: PrescriptionDoseBasisVS
+Id: prescription-dose-basis-vs
+Title: "処方の用量の入力区分 ValueSet"
+Description: "処方の用量の入力区分 ValueSet。"
+* insert AllOf(PrescriptionDoseBasisCS)
+
+CodeSystem: InjectionVerificationStatusCS
+Id: injection-verification-status
+Title: "注射の3点認証の状態"
+Description: "injection-verification 拡張の status の値。"
+* insert EnumCS
+* #verified "照合済"
+* #skipped "スキップ"
+
+ValueSet: InjectionVerificationStatusVS
+Id: injection-verification-status-vs
+Title: "注射の3点認証の状態 ValueSet"
+Description: "注射の3点認証の状態 ValueSet。"
+* insert AllOf(InjectionVerificationStatusCS)
+
+CodeSystem: InjectionVerificationPatientCS
+Id: injection-verification-patient
+Title: "注射の3点認証の患者照合"
+Description: "injection-verification 拡張の patient の値。"
+* insert EnumCS
+* #matched "一致"
+* #not-scanned "読み取りなし"
+
+ValueSet: InjectionVerificationPatientVS
+Id: injection-verification-patient-vs
+Title: "注射の3点認証の患者照合 ValueSet"
+Description: "注射の3点認証の患者照合 ValueSet。"
+* insert AllOf(InjectionVerificationPatientCS)
+
+CodeSystem: InjectionVerificationPerformerCS
+Id: injection-verification-performer
+Title: "注射の3点認証の実施者"
+Description: "injection-verification 拡張の performer の値。"
+* insert EnumCS
+* #login "ログイン中の医療従事者"
+* #missing "医療従事者なし"
+
+ValueSet: InjectionVerificationPerformerVS
+Id: injection-verification-performer-vs
+Title: "注射の3点認証の実施者 ValueSet"
+Description: "注射の3点認証の実施者 ValueSet。"
+* insert AllOf(InjectionVerificationPerformerCS)

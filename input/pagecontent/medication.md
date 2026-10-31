@@ -3,10 +3,11 @@
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>
-<tr><td style="white-space: nowrap;"><b>ServiceRequest</b> ヘッダ</td><td><a href="StructureDefinition-fc-prescription-order.html">FC_PrescriptionOrder</a></td><td></td><td><code>category</code> = prescription + 入院・外来区分 + 処方区分<br><code>orderDetail[]</code> = "RP{n}-{m}" + prescription-medication-request → MedicationRequest</td></tr>
+<tr><td style="white-space: nowrap;"><b>ServiceRequest</b> ヘッダ</td><td><a href="StructureDefinition-fc-prescription-order.html">FC_PrescriptionOrder</a></td><td></td><td><code>category</code> = prescription + 入院・外来区分 + 処方区分<br><code>orderDetail[]</code> = "RP{n}-{m}" + prescription-medication-request → MedicationRequest<br><code>extension</code>: prescription-dose-basis(1 回量で入力した処方だけ)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationRequest</b> 薬剤行</td><td><a href="StructureDefinition-fc-prescription-medication-request.html">FC_PrescriptionMedicationRequest</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;ヘッダ</span></td><td><code>identifier</code> = RP 番号 + RP 内連番<br><code>dosageInstruction[0]</code> = 用法・用量・補足用法<br><code>dispenseRequest.expectedSupplyDuration</code> = 日数<br><code>dispenseRequest.extension</code> = 調剤指示<br><code>substitution</code> = 後発品変更不可</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-dispense</td><td><a href="StructureDefinition-fc-rx-dispense-task.html">FC_RxDispenseTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;ヘッダ</span></td><td>疑義照会の回答待ちは <code>on-hold</code></td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-inquiry</td><td><a href="StructureDefinition-fc-rx-inquiry-task.html">FC_RxInquiryTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;ヘッダ</span></td><td>疑義照会(処方医宛の通知)</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-verification</td><td><a href="StructureDefinition-fc-rx-verification-task.html">FC_RxVerificationTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;ヘッダ</span></td><td>処方監査(院内処方のみ)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationDispense</b> 調剤</td><td><a href="StructureDefinition-fc-medication-dispense.html">FC_MedicationDispense</a></td><td><span style="white-space: nowrap;"><code>authorizingPrescription</code>&nbsp;→&nbsp;薬剤行</span></td><td>薬剤行ごと、Task と同じ transaction</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">└ </span><b>Procedure</b> 与薬記録</td><td><a href="StructureDefinition-fc-oral-administration-procedure.html">FC_OralAdministrationProcedure</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;ヘッダ</span></td><td>服用予定ごと</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">  └ </span><b>MedicationAdministration</b></td><td><a href="StructureDefinition-fc-medication-administration.html">FC_MedicationAdministration</a></td><td><span style="white-space: nowrap;"><code>partOf</code>&nbsp;→&nbsp;与薬記録</span><br><span style="white-space: nowrap;"><code>request</code>&nbsp;→&nbsp;薬剤行</span></td><td></td></tr>
@@ -27,7 +28,18 @@
 - `identifier`: RP 番号(`Medication-RPGroupNumber`)と RP 内連番(`MedicationAdministrationIndex`)。同じ RP 番号の行が 1 つの RP で、用法・日数・回数は RP 内の全行に複製します。
 - `medicationCodeableConcept`: 銘柄は レセプト電算コード(`medicine-code`)+ YJ コード、一般名処方は `MedicationGeneralOrderCode` のみ。
 - `dosageInstruction[0].timing.code` = 用法(JAMI 16 桁 `medicine-usage` + 基本区分 `medicine-usage-basic-category` + text)。
-- `doseAndRate[0].doseQuantity` = 用量(`{value, unit}`、UCUM の code は無し)。意味は用法で変わります: 内服(頓用以外)は **1 日量**(不均等投与では各回の量の合計)、頓用は 1 回量、外用などは全量。調剤の数量は 1 日量 × 投与日数(頓用は 1 回量 × 回数)です。
+- `doseAndRate[0]` = 用量。量はいずれも `{value, unit}` で UCUM の code を持ちません。意味は用法で変わります。
+
+| 用法 | `doseQuantity` | `rateRatio` |
+|---|---|---|
+| 内服(頓用以外) | 1 回量 | 1 日量(JP Core の JP_MedicationRatio_DosePerDay: `numerator` = 1 日量、`denominator` = 1 日(UCUM `d`)) |
+| 内服の不均等投与・回数の分からない用法(用法コード 4 桁目が Z など) | 持たない | 1 日量(不均等投与は各回の量の合計) |
+| 頓用 | 1 回量 | 持たない |
+| 外用など(日数を持たないもの) | 全量 | 持たない |
+
+- 内服の 1 回量と 1 日量は、入力した方からもう一方を 1 日の服用回数(用法コード 4 桁目。`A` = 10 回 …)で換算し、小数第 3 位で丸めます。医師が 1 回量・1 日量のどちらで入れたかは、ヘッダの `prescription-dose-basis` 拡張(1 回量で入れた処方だけ `valueCode = single`)に残し、編集・DO で同じ区分のフォームを開くのに使います。量の形は区分によりません。2026-11-01 より前の処方は内服の 1 日量を `doseQuantity` に持っていました([既知の非準拠・不具合](known-issues.html))。
+- 量を力価(原薬量)で指示した行は `doseAndRate[0].type` = JP Core の力価区分(`http://jpfhir.jp/fhir/core/mhlw/CodeSystem/MedicationIngredientStrengthStrengthType`)`#2`「原薬量」で、単位は mg など力価の単位です。`type` の無い量は製剤量(薬価算定単位)として読みます。調剤の数量とレセコンへの数量は、投与量換算マスタ(backend)で製剤の数量に直します。
+- 調剤の数量は 1 日量 × 投与日数(頓用は 1 回量 × 回数)です。
 - `additionalInstruction[]` = JAMI 補足用法コード(`urn:oid:1.2.392.200250.2.2.20.22`: I 日数間隔 / W 曜日 / D 日付 / C 期間内回数、不均等投与 V)と用法コメント(text のみ)。
 - 頓用は用法コードの 3 桁目が 5 で、`asNeededBoolean = true`、`timing.repeat.count` = 回数。用法マスタに「頓服」区分はありません。
 - `dispenseRequest.expectedSupplyDuration` = 投与日数(内服・非頓用のみ、UCUM d)。
@@ -41,16 +53,27 @@
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>
 <tr><td style="white-space: nowrap;"><b>ServiceRequest</b> 1 日分</td><td><a href="StructureDefinition-fc-injection-order.html">FC_InjectionOrder</a></td><td></td><td><code>category</code> = injection + 入院・外来区分 + 注射区分<br><code>extension</code>: injection-series-start / injection-series-schedule(Timing)<br>連日は日ごとに展開(最大 14 件 / 90 日)、requisition(injection-series)で束ねる</td></tr>
-<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationRequest</b> 薬剤行</td><td><a href="StructureDefinition-fc-injection-medication-request.html">FC_InjectionMedicationRequest</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;1 日分</span></td><td><code>dosageInstruction[0]</code>: injection-usage-type(点滴 / ワンショット)/ JP_MedicationDosage_Line(injection-line)/ injection-scheduled-period / insulin-scale / timing.event / route(JP route-codes)/ site(JAMI 部位)/ method(JAMI 手技)/ doseQuantity または doseRange / rateQuantity(mL/h)</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationRequest</b> 薬剤行</td><td><a href="StructureDefinition-fc-injection-medication-request.html">FC_InjectionMedicationRequest</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;1 日分</span></td><td><code>dosageInstruction[0]</code>: injection-usage-type(点滴 / ワンショット)/ JP_MedicationDosage_Line(injection-line)/ injection-scheduled-period / insulin-scale / timing.event / route(JP route-codes)/ site(JAMI 部位)/ method(JAMI 手技)/ doseQuantity または doseRange / rateQuantity(mL/h)/ type(力価で指示した量は原薬量)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> injection</td><td><a href="StructureDefinition-fc-injection-task.html">FC_InjectionTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;1 日分</span></td><td>疑義照会の回答待ちは <code>on-hold</code></td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-inquiry</td><td><a href="StructureDefinition-fc-rx-inquiry-task.html">FC_RxInquiryTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;1 日分</span></td><td>疑義照会(処方医宛の通知)</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-verification</td><td><a href="StructureDefinition-fc-rx-verification-task.html">FC_RxVerificationTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;束ねの最初の日</span><br><span style="white-space: nowrap;"><code>groupIdentifier</code>&nbsp;=&nbsp;束ね</span></td><td>処方監査(束ねに 1 件)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationDispense</b> 払出</td><td></td><td><span style="white-space: nowrap;"><code>authorizingPrescription</code>&nbsp;→&nbsp;薬剤行</span></td><td></td></tr>
-<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">└ </span><b>Procedure</b> 実施記録</td><td><a href="StructureDefinition-fc-injection-procedure.html">FC_InjectionProcedure</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;1 日分</span></td><td></td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">└ </span><b>Procedure</b> 実施記録</td><td><a href="StructureDefinition-fc-injection-procedure.html">FC_InjectionProcedure</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;1 日分</span></td><td><code>extension</code>: injection-verification(3点認証)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">  └ </span><b>MedicationAdministration</b></td><td><a href="StructureDefinition-fc-medication-administration.html">FC_MedicationAdministration</a></td><td><span style="white-space: nowrap;"><code>partOf</code>&nbsp;→&nbsp;実施記録、request → 薬剤行(投与時に追加した薬剤は request 無し)</span></td><td></td></tr>
 </tbody>
 </table>
 
 実施記録の数が `timing.event` の数に達すると Task が completed になります。
+
+#### 3点認証
+
+施設設定で照合を出すと、実施入力の前に患者番号(リストバンド・注射ラベル。患者の `identifier` のいずれかの値か id)と注射ラベルの RP バーコード(`INJ-{オーダー id の先頭 12 桁}-{RP 番号}`)を読み、開いているオーダーと照合します。実施者はログイン中の医療従事者で代替します。結果は実施記録(ハブ)の `injection-verification` 拡張に残します。
+
+- `status` = verified(照合済)/ skipped(スキップ)、`patient` = matched / not-scanned、`performer` = login / missing、`rp` = 一致した RP 番号(1 件ごと)、`at` = 照合を終えた・スキップした日時。
+- スキップのときは `reason` = 理由(`injection-verification-skip-reason`: 緊急・急変 / リストバンド未装着・読取不可 / ラベル未発行・読取不可 / リーダー不調 / ログインに医療従事者が無い / その他)と補足の text。
+- 照合を出さない施設の記録は拡張を持ちません。
+
+注射の量を力価で入れた行は、処方と同じく `doseAndRate[0].type` = 原薬量です(インスリンには付けません)。
 
 薬剤付加情報マスタでロット管理にした薬(特定生物由来製剤など)は、施用の MedicationAdministration に `medication-lot-number`(valueString)でロット番号を持ちます。注射のほか、処置・手術・内視鏡・放射線の実施入力で投与した薬剤も同じで、ロット管理画面から後で入れることもあります(拡張だけを付け替える)。`Medication.batch` は使いません。上流サーバーの `lot-number` 検索は、この拡張と輸血の `transfusion-lot-number` の両方を引きます。
 
@@ -82,9 +105,20 @@
 
 `executionPeriod.start` は on-hold の間も最初に受け付けた時刻のままです。進捗 Task の `note` は、この仕組みより前に調剤登録・払出登録で書いた照会の記録で、今は書きません([既知の非準拠・不具合](known-issues.html))。
 
+### 処方監査
+
+院内の処方と注射は、確定したとき(登録・編集の transaction)に処方監査の Task `rx-verification`([FC_RxVerificationTask](StructureDefinition-fc-rx-verification-task.html))を作り、薬剤師が監査して completed にします。院外処方は保険薬局が、持参の処方は持参薬鑑別が、化学療法の日オーダーはレジメンの適用が確かめるので対象外です。
+
+- 宛先は個人ではなく職種で、`owner` を持たずに `performerType` = `practitioner-role#pharmacist` にします。通知の対応表(ベル)には載せず、「処方監査」一覧で追います。
+- 処方はオーダーごと、注射は束ね(requisition = `injection-series`)ごとに 1 件です。注射の Task は `groupIdentifier` = 束ねの uuid、`focus` = 束ねの最初の日(最初の日を消すと残りの日に付け替える)、input の 期間 = 束ねの最初と最後の日です。
+- `priority` はオーダーの至急区分(priority)を写します。
+- 監査済にすると `owner` = 監査した薬剤師、`output` に 監査結果(`rx-verification-result`: 問題なし / 介入あり)と、介入ありなら 介入種別(`pharmacist-intervention-type`、backend のマスタ)/ 介入内容 / 処方医の対応(`rx-intervention-outcome`: 処方変更 / 変更なし / 中止)を書きます(プレアボイドの記録)。
+- 監査済のオーダーを編集すると、同じ Task を requested に戻して `output` を消し、`note` に「処方が変更されたため再監査」を残します。
+- 施設設定で、監査済になるまで調剤登録・払出登録を出さないようにできます。
+
 ### 持参薬
 
-入院時の持参薬は薬剤ごとに MedicationStatement([FC_BroughtMedication](StructureDefinition-fc-brought-medication.html))で持ち、登録(`brought-medication-info`)→ 薬剤部の鑑別(`brought-medication-identification`、Task `brought-med-review`)→ 医師の判断(`brought-medication-decision`、statusReason = 継続 / 休止 / 中止)の順に拡張が増えます。鑑別が終わると入院の主治医宛(主治医がいなければ宛先なし)に `brought-med-identified` 通知が作られます。持参薬の `doseQuantity` は 1 回量で、処方(内服は 1 日量)と意味が違います。継続で処方を起こすときは、内服(頓用以外)の用量を 1 回量 × 1 日の服用回数にします。「継続」は処方区分 brought の院内処方を同じ transaction で作ります。
+入院時の持参薬は薬剤ごとに MedicationStatement([FC_BroughtMedication](StructureDefinition-fc-brought-medication.html))で持ち、登録(`brought-medication-info`)→ 薬剤部の鑑別(`brought-medication-identification`、Task `brought-med-review`)→ 医師の判断(`brought-medication-decision`、statusReason = 継続 / 休止 / 中止)の順に拡張が増えます。鑑別が終わると入院の主治医宛(主治医がいなければ宛先なし)に `brought-med-identified` 通知が作られます。持参薬の `dosage` は処方と同じ形で、用法を選んだ内服は `doseQuantity` = 1 回量・`rateRatio` = 1 日量、自由記載の用法では `doseQuantity` = 1 回量だけです。継続で処方を起こすときは、1 日量で入力した処方(`prescription-dose-basis` 無し)として、内服(頓用以外)の用量を 1 回量 × 1 日の服用回数にします。「継続」は処方区分 brought の院内処方を同じ transaction で作ります。
 
 ### 特定抗菌薬の届出と警告の確認
 
@@ -97,9 +131,11 @@
 レジメンの定義は backend のマスタ(PlanDefinition は無し)で、適用は `intent = plan` の ServiceRequest([FC_RegimenOrder](StructureDefinition-fc-regimen-order.html))です。
 
 - `code` = レジメンコード(`regimen`)、`identifier` = `regimen-instance`、`instantiatesUri` = `http://fhir-client.local/regimen/{code}`、`occurrenceDateTime` = 第 1 サイクル Day 1。
-- `regimen` 拡張にサイクル日数・治療日数・予定サイクル数(任意。無ければ継続)・体表面積・身長・体重と、中止・完了の記録。
+- `regimen` 拡張にサイクル日数・治療日数・予定サイクル数(任意。無ければ継続)・体表面積・身長・体重と、中止・完了の記録。体表面積・身長・体重と入外区分は直近に登録したクールの値で、クールを追加登録したときに変わっていれば同じ transaction でヘッダを書き換えます(ヘッダの PUT は Bundle の末尾)。
+- 日オーダーを移動して最初の投与日が変わると、同じ transaction でヘッダの `occurrenceDateTime` も合わせます。
 - 日オーダーを中止すると、その調剤・注射の Task が cancelled になり `statusReason.text` に中止理由を持ちます(中止取消で消える)。
-- 各サイクル・各日の注射 / 処方は通常の注射 / 処方オーダーで、`requisition` = regimen-instance、`regimen-order` 拡張(regimen / cycle / day / code / name / reduction)を持ち、各 MedicationRequest に `regimen-dose`(drug / ratio / amount / unit / packs)が付きます。
+- 各サイクル・各日の注射 / 処方は通常の注射 / 処方オーダーで、`requisition` = regimen-instance、`regimen-order` 拡張(regimen / cycle / day / code / name / reduction と、そのクールの体格 bsa / height / weight)を持ち、各 MedicationRequest に `regimen-dose`(drug / ratio / bsa / amount / unit / packs)が付きます。`regimen-dose` の bsa は登録したときの体表面積で、累積投与量(mg/m²)をオーダーごとの体格で積算するのに使います。内服の量を力価で計算した薬剤は処方と同じく `doseAndRate[0].type` = 原薬量です。
+- 投与日の「実施可」は日オーダー 1 件に Task `chemo-go`([FC_RegimenDecisionTask](StructureDefinition-fc-regimen-decision-task.html))1 件で、医師が検査値・体調を見て completed にし、取り消すと cancelled にします。input の オーダー版 に確認した時点の日オーダーの `meta.versionId` を残し、その後に日オーダーが移動・編集されたら確認し直しが要るものとして扱います。見合わせは Task にせず、延期は投与日の移動、取りやめは中止で記録します。
 - 化学療法の予約 Appointment は日オーダーを `basedOn` で指します。有害事象は Observation([FC_AdverseEventObservation](StructureDefinition-fc-adverse-event-observation.html))で、`basedOn` がレジメン適用を指します。
 
 ### JP Core との関係
@@ -108,11 +144,12 @@
 
 ### 例
 
-- 処方: [ヘッダ](ServiceRequest-example-prescription-order.html) / [薬剤行](MedicationRequest-example-prescription-medication-request.html) / [外来のヘッダ](ServiceRequest-example-outpatient-prescription-order.html) / [後発品変更不可・調剤指示のある薬剤行](MedicationRequest-example-outpatient-prescription-medication-request.html) / [調剤](MedicationDispense-example-medication-dispense.html) / [与薬記録](Procedure-example-oral-administration-procedure.html) / [投与](MedicationAdministration-example-medication-administration.html) / [Task](Task-example-rx-dispense-task.html)
+- 処方: [ヘッダ](ServiceRequest-example-prescription-order.html) / [薬剤行](MedicationRequest-example-prescription-medication-request.html) / [外来のヘッダ](ServiceRequest-example-outpatient-prescription-order.html) / [力価・後発品変更不可・調剤指示のある薬剤行](MedicationRequest-example-outpatient-prescription-medication-request.html) / [調剤](MedicationDispense-example-medication-dispense.html) / [与薬記録](Procedure-example-oral-administration-procedure.html) / [投与](MedicationAdministration-example-medication-administration.html) / [Task](Task-example-rx-dispense-task.html)
 - 注射: [1 日分](ServiceRequest-example-injection-order.html) / [薬剤行](MedicationRequest-example-injection-medication-request.html) / [実施記録](Procedure-example-injection-procedure.html) / [Task](Task-example-injection-task.html)
 - 疑義照会: [照会](Task-example-rx-inquiry-task.html) / [回答の通知](Task-example-rx-inquiry-answered-task.html) / [処方変更待ちの調剤 Task](Task-example-rx-dispense-task-on-hold.html)
 - インスリン: [薬剤行(血糖スケール)](MedicationRequest-example-insulin-medication-request.html) / [施用](MedicationAdministration-example-insulin-medication-administration.html) / [血糖値](Observation-example-capillary-glucose-observation.html)
 - ロット番号: [施用](MedicationAdministration-example-lot-medication-administration.html)
 - 特定抗菌薬: [届出の通知](Task-example-antimicrobial-notification-task.html) / [警告の確認の来歴](Provenance-example-advisory-override-provenance.html)
+- 処方監査: [監査済・介入あり](Task-example-rx-verification-task.html)
 - [持参薬](MedicationStatement-example-brought-medication.html) / [鑑別 Task](Task-example-brought-med-review-task.html)
-- [レジメン適用](ServiceRequest-example-regimen-order.html) / [有害事象](Observation-example-adverse-event-observation.html)
+- [レジメン適用](ServiceRequest-example-regimen-order.html) / [投与可否](Task-example-regimen-decision-task.html) / [有害事象](Observation-example-adverse-event-observation.html)

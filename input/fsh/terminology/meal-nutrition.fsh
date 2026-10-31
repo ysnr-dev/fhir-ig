@@ -111,3 +111,9 @@ Id: medication-guidance-understanding-vs
 Title: "服薬指導での患者の理解度 ValueSet"
 Description: "服薬指導での患者の理解度 ValueSet。"
 * insert AllOf(MedicationGuidanceUnderstandingCS)
+
+CodeSystem: MedicalManagementProcedureCodeCS
+Id: medical-management-procedure-code
+Title: "指導・管理料の実施記録の手技コード"
+Description: "指導・管理料の実施記録(Procedure.code)。レセ電算の診療行為コード(9 桁)と名称で、項目は backend の指導・管理料マスタ(医学管理料・在宅)から選ぶ。会計は他部門と同じく `{種別}-procedure-code` を読む。"
+* insert MasterCS

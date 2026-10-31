@@ -75,6 +75,14 @@ Description: "requested / in-progress 鑑別中 / completed / cancelled"
 * $task-status#completed
 * $task-status#cancelled
 
+ValueSet: FCTaskStatusRegimenDecisionVS
+Id: fc-task-status-regimen-decision-vs
+Title: "化学療法の投与可否 Task の状態"
+Description: "completed 実施可 / cancelled 取消"
+* insert FCMeta
+* $task-status#completed
+* $task-status#cancelled
+
 // ---- 部門進捗 Task ----
 
 Profile: FC_DepartmentTask
@@ -815,3 +823,115 @@ Description: "放射線・生理検査・内視鏡の所見レポートにフォ
 * output[resolution].valueCodeableConcept from FollowUpResolutionVS (required)
 * output[order].type.text = "対応オーダー"
 * output[order].value[x] only Reference(ServiceRequest)
+
+Profile: FC_RxVerificationTask
+Parent: FC_NotificationTask
+Id: fc-rx-verification-task
+Title: "処方監査 Task"
+Description: """院内の処方と注射を確定したとき(登録・編集の transaction)に作り、薬剤師が監査して completed にする。院外処方・持参の処方(prescription-category#brought)・化学療法の日オーダーは対象外。宛先は個人ではなく職種で、owner を持たずに performerType = practitioner-role#pharmacist「薬剤師」にし、通知の対応表には載せず「処方監査」一覧で追う。
+
+- 処方はオーダー 1 件に 1 件。注射は束ね(requisition = injection-series)に 1 件で、groupIdentifier = 束ねの uuid(injection-series)、focus と basedOn = 束ねの最初の日。最初の日を消すと残りの日に付け替える。
+- priority = オーダーの priority(無ければ routine)。requester = オーダーの requester。description = 「処方(入外区分・区分) 薬剤名 ほか n 剤」。
+- input: 種別(valueCode = prescription / injection)、処方日(valueDate。注射の束ねは期間の最初の日)、入外区分 / 区分(valueString。区分は外来の注射のように入外区分と同じ表示なら無し)、薬剤(valueString、薬剤ごと)、期間(valuePeriod、連日の注射で 2 日以上のときだけ)、診療科(valueReference = 診療科 Organization)。
+- 監査済にすると completed、owner = 監査した薬剤師、note = 「監査しました。」。output: 監査結果(rx-verification-result)、介入ありのときだけ 介入種別(pharmacist-intervention-type、種別ごと)/ 介入内容(valueString)/ 処方医の対応(rx-intervention-outcome)。
+- 監査済・再監査待ちのオーダーを編集すると同じ Task を requested に戻し、output を消して note = 「処方が変更されたため再監査」(time のみ)を付ける。"""
+* code = $task-code#rx-verification "処方監査"
+* focus only Reference(FC_PrescriptionOrder or FC_InjectionOrder)
+* basedOn 1..1
+* basedOn only Reference(FC_PrescriptionOrder or FC_InjectionOrder)
+* owner ^short = "監査した薬剤師(監査済のときだけ)"
+* performerType 1..1
+* performerType = http://fhir-client.local/CodeSystem/practitioner-role#pharmacist "薬剤師"
+* groupIdentifier 0..1 MS
+* groupIdentifier.system = "http://fhir-client.local/Identifier/injection-series"
+* groupIdentifier ^short = "注射の束ね(requisition)の uuid"
+* insert TaskInputSlicing
+* input contains
+    kind 1..1 and
+    orderDate 1..1 and
+    setting 0..1 and
+    category 0..1 and
+    medicine 0..* and
+    period 0..1 and
+    department 0..1
+* input[kind].type.text = "種別"
+* input[kind].value[x] only code
+* input[kind] ^short = "prescription / injection"
+* input[orderDate].type.text = "処方日"
+* input[orderDate].value[x] only date
+* input[setting].type.text = "入外区分"
+* input[setting].value[x] only string
+* input[category].type.text = "区分"
+* input[category].value[x] only string
+* input[medicine].type.text = "薬剤"
+* input[medicine].value[x] only string
+* input[period].type.text = "期間"
+* input[period].value[x] only Period
+* input[department].type.text = "診療科"
+* input[department].value[x] only Reference(FC_Department)
+* output ^slicing.discriminator[0].type = #value
+* output ^slicing.discriminator[0].path = "type.text"
+* output ^slicing.rules = #open
+* output contains
+    result 0..1 and
+    interventionType 0..* and
+    interventionContent 0..1 and
+    outcome 0..1
+* output[result].type.text = "監査結果"
+* output[result].value[x] only CodeableConcept
+* output[result].valueCodeableConcept from RxVerificationResultVS (required)
+* output[interventionType].type.text = "介入種別"
+* output[interventionType].value[x] only CodeableConcept
+* output[interventionType].valueCodeableConcept.coding.system = "http://fhir-client.local/CodeSystem/pharmacist-intervention-type"
+* output[interventionContent].type.text = "介入内容"
+* output[interventionContent].value[x] only string
+* output[outcome].type.text = "処方医の対応"
+* output[outcome].value[x] only CodeableConcept
+* output[outcome].valueCodeableConcept from RxInterventionOutcomeVS (required)
+
+Profile: FC_RegimenDecisionTask
+Parent: Task
+Id: fc-regimen-decision-task
+Title: "化学療法の投与可否 Task"
+Description: """化学療法の日オーダー(注射・処方のヘッダ)1 件に対する、投与日の「実施可」の記録。医師が検査値・体調を見て記録し、化学療法室・薬剤部はそれを見て投与・調製に進む。見合わせ(No-go)は Task にせず、延期は投与日の移動、取りやめは中止で記録する。
+
+- intent = order。status = completed(実施可)/ cancelled(取消。記録は残し状態だけ戻す)。確認し直すときは同じ Task を書き直す。
+- focus と basedOn = 日オーダー、for = 患者、owner = 確認した医師、requester = 日オーダーの requester。
+- authoredOn = 最初に記録した時刻、lastModified と executionPeriod(start = end)= 確認した時刻。description = 「レジメン名 C{クール} Day{日} 実施可」。
+- input: 投与日(valueDate)、オーダー版(valueString = 確認した時点の日オーダーの meta.versionId)、レジメン(valueString = 「レジメン名 C{クール} Day{日}」)。アプリは日オーダーの版が「オーダー版」と違えば(移動・編集された)確認を無効として扱う。
+- output: 投与前チェック(valueString。レジメンの検査値の基準 1 件ごとに「項目 値(基準) 日付 判定」)。note = 医師のコメント(authorReference / time / text、あるときだけ)。"""
+* insert FCMeta
+* intent = #order
+* status from FCTaskStatusRegimenDecisionVS (required)
+* code 1..1
+* code = $task-code#chemo-go "投与可否"
+* focus 1..1
+* focus only Reference(FC_InjectionOrder or FC_PrescriptionOrder)
+* basedOn 1..1
+* basedOn only Reference(FC_InjectionOrder or FC_PrescriptionOrder)
+* for 1..1
+* for only Reference(FC_Patient)
+* owner 1..1
+* owner only Reference(FC_Practitioner)
+* requester only Reference(FC_Practitioner)
+* authoredOn 1..1
+* lastModified 1..1
+* executionPeriod 1..1
+* description 1..1
+* insert TaskInputSlicing
+* input contains
+    date 1..1 and
+    version 0..1 and
+    regimen 0..1
+* input[date].type.text = "投与日"
+* input[date].value[x] only date
+* input[version].type.text = "オーダー版"
+* input[version].value[x] only string
+* input[regimen].type.text = "レジメン"
+* input[regimen].value[x] only string
+* output ^slicing.discriminator[0].type = #value
+* output ^slicing.discriminator[0].path = "type.text"
+* output ^slicing.rules = #open
+* output contains check 0..*
+* output[check].type.text = "投与前チェック"
+* output[check].value[x] only string

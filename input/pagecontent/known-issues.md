@@ -11,7 +11,7 @@ fhir-client の出力のうち、FHIR や JP Core の作法から外れている
 | 独自 system の observation-category | 有害事象の category は本 IG の `CodeSystem/observation-category#adverse-event` で、HL7 の observation-category ではない。 | 読むときは system で区別する。 |
 | JP_Observation_* に準拠しない Observation | アプリは検体検査結果に `meta.profile` = JP_Observation_LabResult を付けるが、category の system が HL7 observation-category(JP Core 1.2.0 は JP_SimpleObservationCategory_CS)なので準拠しない。上流サーバーは読み出し時に JP_Observation_Common を付ける。 | 本 IG の Observation プロファイルは base から派生。 |
 | JP_DiagnosticReport_LabResult に準拠しない報告 | category(v2-0074#LAB)と code(LOINC 11502-2)の持ち方が JP Core の定義(LOINC LP29693-6 / JP_DocumentCodes_CS#11502-2)と異なる。 | JP_DiagnosticReport_Common から派生。 |
-| JP_MedicationRequest に準拠しない薬剤行 | RP 番号・RP 内連番の identifier は JP Core どおりだが、doseQuantity に UCUM の code を持たない(unit 文字列のみ)。注射は medicationCodeableConcept を使う(JP_MedicationRequest_Injection は Reference(JP_Medication)を要求)。 | base から派生。 |
+| JP_MedicationRequest に準拠しない薬剤行 | RP 番号・RP 内連番の identifier は JP Core どおりだが、doseQuantity と 1 日量の rateRatio.numerator に UCUM の code を持たない(unit 文字列のみ。rateRatio.denominator は JP_MedicationRatio_DosePerDay どおり 1 日・UCUM d)。注射は medicationCodeableConcept を使う(JP_MedicationRequest_Injection は Reference(JP_Medication)を要求)。 | base から派生。 |
 | JP_MedicationDispense / JP_MedicationAdministration に準拠しない | RP 内連番の identifier を持たない。 | base から派生。 |
 | JP_MedicationStatement に準拠しない持参薬 | dosage の doseQuantity に UCUM の code を持たない。 | base から派生。 |
 | Questionnaire / QuestionnaireResponse のプロファイル | JASPEHR の jaspehr-questionnaire / -questionnaireresponse。JASPEHR パッケージは公開レジストリに無く、jaspehr.jp から取得する。 | 本 IG の依存パッケージとして手動で展開。 |
@@ -21,7 +21,7 @@ fhir-client の出力のうち、FHIR や JP Core の作法から外れている
 | JP_Procedure の nurse スライス | JP_Procedure は看護行為の coding の system を medis.or.jp の URL に固定しつつ、ValueSet(JP_ProcedureCodesNurse_VS)は urn:oid:1.2.392.200119.4.701 だけを含むため、どのコードも準拠できない。 | 看護行為の実施記録は base から派生。 |
 | jpfhir-terminology の部分的な CodeSystem | jpfhir-terminology 1.4.0 は J-FAGY(食物 2 件)や MEDIS 看護観察(270 件)などを content = complete で収載しており、アプリが使う実コードが「未知のコード」になる。 | 例は収載されているコードを使う(食事摂取量の 31003419 / 31003420 と、インスリンの実施入力で書く血糖値の 31000303 は例外。コードが固定のため)。 |
 | 単一ヘッダの Bundle の fullUrl | 単一ヘッダの transaction でも fullUrl が必須。漏れると来歴とパスの参照が付かない。 | |
-| 処方の用量(doseQuantity)の意味 | 内服(頓用以外)は 1 日量、頓用は 1 回量、外用などは全量。JP Core の処方は 1 回量を基本にしている。持参薬(MedicationStatement)の doseQuantity は 1 回量。 | 読む側は用法コードで意味を判定する。 |
+| 処方の用量(doseQuantity)の意味 | 内服(頓用以外)は doseQuantity = 1 回量・rateRatio = 1 日量だが、不均等投与と回数の分からない用法は rateRatio だけ。頓用は doseQuantity = 1 回量、外用などは doseQuantity = 全量。 | 読む側は rateRatio の有無と用法コードで意味を判定する。2026-11-01 より前の処方は形が違う(下の節)。 |
 | questionnaire-itemControl の system | アプリと同梱テンプレートは `http://hl7.org/fhir/CodeSystem/questionnaire-item-control` を使う。HL7 の正式な system は `http://hl7.org/fhir/questionnaire-item-control`。 | 例の検証で未知の CodeSystem の警告になる。 |
 | 様式テンプレートの Questionnaire の url | 様式テンプレートから生成した Questionnaire の url は `http://fhir-client.local/Questionnaire/document-form/{テンプレートの code}` で、`{canonical}/Questionnaire/{id}` の形にならない(id は上流が振る UUID)。 | 例の検証で Resource id/url mismatch のエラーになる。 |
 | questionnaire-unit の code | system は UCUM(`http://unitsofmeasure.org`)固定のまま、code に「回」「本/日」など UCUM でない単位文字列を入れる。 | UCUM として解釈できない code がある。 |
@@ -59,6 +59,14 @@ fhir-client の出力のうち、FHIR や JP Core の作法から外れている
 | 項目 | 古いデータの形 |
 |---|---|
 | 疑義照会 | 調剤登録・払出登録のときに、照会の内容を進捗 Task(`rx-dispense` / `injection`)の `note`(time + text、author 無し)に追記していた。処方医への通知や回答は持たない。アプリはこの `note` を照会の記録として読むだけで、新しくは書かない(現在は通知 Task `rx-inquiry`)。 |
+
+### 2026-11-01 より前に書かれたデータ
+
+| 項目 | 古いデータの形 |
+|---|---|
+| 処方の用量 | 内服(頓用以外)の薬剤行は `doseQuantity` に 1 日量(不均等投与では各回の量の合計)を持ち、`rateRatio` を持たない。ヘッダは `prescription-dose-basis` を持たない(1 日量で入力した処方と同じ扱い)。アプリは `rateRatio` の無い内服を 1 日量として読み、1 回量は 1 日の服用回数で割って出す。持参薬の MedicationStatement も `rateRatio` を持たない(`doseQuantity` は 1 回量で、意味は今と同じ)。 |
+| 力価の印 | 2026-10-31〜11-01 に力価で入力した処方・注射の `doseAndRate.type` は、JP Core に無い system `http://jpfhir.jp/fhir/core/CodeSystem/JP_MedicationIngredientStrengthStrengthType_CS`(code 2「原薬量」)を持つ。アプリは読むときだけこの system も受ける。 |
+| 化学療法の体格 | 日オーダーの `regimen-order` と MedicationRequest の `regimen-dose` は体表面積・身長・体重を持たず、ヘッダの `regimen` 拡張の体格は適用したときの値のまま(クールの追加登録で更新されない)。アプリは日オーダーの体格を、`regimen-dose` の bsa → ヘッダの bsa の順で補い、身長・体重は体表面積がヘッダと一致するときだけヘッダから借りる。 |
 
 ### 上流サーバーの制約
 

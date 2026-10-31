@@ -102,3 +102,35 @@ Id: patho-report-image-kind-vs
 Title: "病理レポート画像の種類 ValueSet"
 Description: "病理レポート画像の種類 ValueSet。"
 * insert AllOf(PathoReportImageKindCS)
+
+CodeSystem: PathologySynopticCS
+Id: pathology-synoptic
+Title: "病理診断のシノプティックレポートの項目"
+Description: "同梱テンプレート patho-synoptic-tnm-01(固形がん共通 TNM)/ patho-synoptic-colon-01(大腸癌)の Questionnaire.item.code。院内がん登録の初期値(形態コード・グレード・病期)は、病理レポートの patho-diagnosis-response が指す回答からこのコードで値を拾う(histologic-type / morphology-code / grade / pt / pn / pm / pstage / neoadjuvant)。施設がテンプレートを複製して直すときもコードは変えない。表示名はテンプレートによって少し違う(共通 TNM の grade は「グレード・分化度」)。"
+* insert EnumCS
+* #site "占居部位"
+* #gross-type "肉眼型"
+* #histologic-type "組織型"
+* #morphology-code "ICD-O-3 形態コード"
+* #grade "分化度(グレード)"
+* #pt "深達度(pT)"
+* #pn "リンパ節転移(pN)"
+* #pm "遠隔転移(pM)"
+* #pstage "病期(pStage)"
+* #neoadjuvant "術前治療"
+* #ly "リンパ管侵襲"
+* #v "静脈侵襲"
+* #budding "簇出(budding)"
+* #perineural-invasion "神経周囲浸潤"
+* #nodes-examined "検索リンパ節個数"
+* #nodes-positive "転移リンパ節個数"
+* #margin-proximal "口側断端(PM)"
+* #margin-distal "肛門側断端(DM)"
+* #margin-radial "剥離面断端(RM)"
+* #residual-tumor "遺残腫瘍(R 分類)"
+
+ValueSet: PathologySynopticVS
+Id: pathology-synoptic-vs
+Title: "病理診断のシノプティックレポートの項目 ValueSet"
+Description: "病理診断のシノプティックレポートの項目 ValueSet。"
+* insert AllOf(PathologySynopticCS)

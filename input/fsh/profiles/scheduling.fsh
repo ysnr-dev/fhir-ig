@@ -35,7 +35,9 @@ Description: """予約と当日受付。
 - serviceType / specialty は Schedule から複製。当日受付・受付内容の変更では specialty = 選んだ診療科(SS-MIX2 コードを持たない院内独自の科は text だけ)。description = 予約枠の名前。slot は使った予約枠(同じ transaction で busy にする)。
 - basedOn = オーダーのヘッダ ServiceRequest(検査・リハビリ・栄養指導・化学療法の予約)。
 - appointment-visit-kind 拡張 = 受付で指定した初診 / 再診(未指定は拡張ごと持たない)。
-- appointment-checked-in-at 拡張 = 実際の受付日時(checked-in にしたときに付き、checked-in 以外の status に変えると外れる)。レセプトコンピュータからの受付取込(backend)は identifier.system = `http://fhir-client.local/integrations/receipt-computer/reception` で条件付き PUT し、reception-coverage-set 拡張を付ける。"""
+- appointment-checked-in-at 拡張 = 実際の受付日時(checked-in にしたときに付き、checked-in 以外の status に変えると外れる)。レセプトコンピュータからの受付取込(backend)は identifier.system = `http://fhir-client.local/integrations/receipt-computer/reception` で条件付き PUT し、reception-coverage-set 拡張を付ける。
+- 受付番号 = identifier(system = `http://fhir-client.local/identifier/reception-number`)。受付(checked-in)にするときに backend が払い出す当日の連番を書き、受付を取り消すと外す。レセプトコンピュータから取り込んだ受付は、レセコンが振った受付 ID(先頭のゼロを除く)を backend が同じ system で書く。
+- appointment-board-called-at 拡張 = 待合表示板に受付番号を呼び出した時刻(呼び直すたびに上書き)。"""
 * insert FCMeta
 * appointmentType 1..1 MS
 * appointmentType.coding.system = $v2-0276
@@ -51,4 +53,12 @@ Description: """予約と当日受付。
 * extension contains
     AppointmentCheckedInAt named checkedInAt 0..1 MS and
     AppointmentVisitKind named visitKind 0..1 and
-    ReceptionCoverageSet named receptionCoverageSet 0..1
+    ReceptionCoverageSet named receptionCoverageSet 0..1 and
+    AppointmentBoardCalledAt named boardCalledAt 0..1
+* identifier ^slicing.discriminator[0].type = #value
+* identifier ^slicing.discriminator[0].path = "system"
+* identifier ^slicing.rules = #open
+* identifier contains receptionNumber 0..1 MS
+* identifier[receptionNumber].system = "http://fhir-client.local/identifier/reception-number"
+* identifier[receptionNumber].value 1..1
+* identifier[receptionNumber] ^short = "受付番号(当日の連番、またはレセコンの受付 ID)"

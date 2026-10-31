@@ -16,7 +16,10 @@
 - `appointment-checked-in-at` = 実際の受付日時(checked-in 以外の status に変えると外れる)。
 - `appointment-visit-kind` = 受付で指定した初再診(first 初診 / revisit 再診)。未指定は判定をレセプトコンピュータに任せる意味で、拡張ごと持ちません。
 - レセプトコンピュータからの受付取込(backend)は `identifier.system` = `integrations/receipt-computer/reception` で条件付き PUT し、WALKIN + checked-in の形で作り、`reception-coverage-set` 拡張(保険組合せキー)を付けます。
-- 外来受診(Encounter、class = AMB)の `appointment[0]` がこれを指し、診察終了で fulfilled になります。
+- 受付番号 = `identifier`(system = `http://fhir-client.local/identifier/reception-number`)。受付するときに backend が当日の連番を払い出して書き、受付を取り消すと外します。レセプトコンピュータから取り込んだ受付は、レセコンが振った受付 ID を backend が同じ system で書きます(こちらでは採番しない)。待合表示板と外来一覧に出します。
+- `appointment-board-called-at` = カルテの「患者呼出」で待合表示板に受付番号を呼び出した時刻(呼び直すたびに上書き。status は変えない)。
+- 外来受診(Encounter、class = AMB)の `appointment[0]` がこれを指し、診察終了で fulfilled になります。診察開始の確認で「呼出なし」を選んだ外来受診は `outpatient-board-call`(valueBoolean = false)を持ち、待合表示板はその受付番号を「お呼び出し中」に出しません。
+- 待合表示板(backend)は、当日の受付(Appointment)・外来受診(Encounter)・診察室(Location の `location-display-order`)を読んで表示するだけで、FHIR には書きません。
 
 ### 手術室の割当
 

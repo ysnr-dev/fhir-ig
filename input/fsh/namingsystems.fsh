@@ -149,6 +149,13 @@ Title: "職員(上流の Practitioner の id)"
 Description: "診断群分類の決定の記録で、contained Practitioner(決定者)の identifier の system。値は上流サーバーの Practitioner の論理 id。職員としてログインしていない(管理者)ときは identifier を持たない。"
 * insert FCNamingSystem(PractitionerId, http://fhir-client.local/Practitioner)
 
+Instance: ns-reception-number
+InstanceOf: NamingSystem
+Usage: #definition
+Title: "受付番号"
+Description: "Appointment.identifier の system。値は当日の受付番号(backend が受付のたびに払い出す連番。レセコンから取り込んだ受付はレセコンの受付 ID)。待合表示板と外来一覧に出す。"
+* insert FCNamingSystem(ReceptionNumber, http://fhir-client.local/identifier/reception-number)
+
 // ---- レセプトコンピュータ連携(backend が書く) ----
 
 Instance: ns-receipt-computer-coverage

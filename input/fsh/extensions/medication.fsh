@@ -98,6 +98,15 @@ Context: MedicationStatement
 * extension[decidedAt].value[x] only dateTime
 * extension[convertedOrder].value[x] only Reference(ServiceRequest)
 
+Extension: PrescriptionDoseBasis
+Id: prescription-dose-basis
+Title: "処方の用量の入力区分"
+Description: "処方ヘッダに付く。用量を 1 回量で入力した処方だけが valueCode = single を持ち、編集・DO で同じ区分のフォームを開くのに使う。拡張の無い処方は 1 日量で入力したもの。保存される量の形(doseQuantity = 1 回量、rateRatio = 1 日量)は区分によらない。"
+Context: ServiceRequest
+* insert FCMeta
+* value[x] only code
+* valueCode from PrescriptionDoseBasisVS (required)
+
 Extension: Regimen
 Id: regimen
 Title: "レジメン適用の内容"
@@ -130,7 +139,7 @@ Context: ServiceRequest
 Extension: RegimenOrder
 Id: regimen-order
 Title: "レジメンの日オーダーの印"
-Description: "レジメン適用から出した日オーダー(注射・処方の ServiceRequest)に付く。regimen = 適用ヘッダ、cycle / day = サイクルと Day、code / name = レジメンコードと名前、reduction = 減量の記録。"
+Description: "レジメン適用から出した日オーダー(注射・処方の ServiceRequest)に付く。regimen = 適用ヘッダ、cycle / day = サイクルと Day、code / name = レジメンコードと名前、reduction = 減量の記録、bsa / height / weight = そのクールの投与量の算出に使った体表面積・身長・体重(値のあるものだけ)。"
 Context: ServiceRequest
 * insert FCMeta
 * extension contains
@@ -139,28 +148,36 @@ Context: ServiceRequest
     day 1..1 and
     code 0..1 and
     name 0..1 and
-    reduction 0..1
+    reduction 0..1 and
+    bsa 0..1 and
+    height 0..1 and
+    weight 0..1
 * extension[regimen].value[x] only Reference(ServiceRequest)
 * extension[cycle].value[x] only integer
 * extension[day].value[x] only integer
 * extension[code].value[x] only string
 * extension[name].value[x] only string
 * extension[reduction].value[x] only string
+* extension[bsa].value[x] only decimal
+* extension[height].value[x] only decimal
+* extension[weight].value[x] only decimal
 
 Extension: RegimenDose
 Id: regimen-dose
 Title: "レジメンの薬剤の投与量計算"
-Description: "日オーダーの各 MedicationRequest に付く。drug = レジメン薬剤 id(backend)、ratio = 投与率(%)、amount / unit = 計算した量、packs = 本数。"
+Description: "日オーダーの各 MedicationRequest に付く。drug = レジメン薬剤 id(backend)、ratio = 投与率(%)、bsa = 登録したときの体表面積(累積投与量 mg/m² の積算に使う)、amount / unit = 計算した量、packs = 本数。"
 Context: MedicationRequest
 * insert FCMeta
 * extension contains
     drug 1..1 and
     ratio 0..1 and
+    bsa 0..1 and
     amount 0..1 and
     unit 0..1 and
     packs 0..1
 * extension[drug].value[x] only integer
 * extension[ratio].value[x] only decimal
+* extension[bsa].value[x] only decimal
 * extension[amount].value[x] only decimal
 * extension[unit].value[x] only string
 * extension[packs].value[x] only decimal
@@ -204,3 +221,32 @@ Description: "投与した薬剤のロット番号(特定生物由来製剤な�
 Context: MedicationAdministration
 * insert FCMeta
 * value[x] only string
+
+Extension: InjectionVerification
+Id: injection-verification
+Title: "注射の3点認証の照合結果"
+Description: """注射の実施入力の前に、患者番号(リストバンド・注射ラベル)と注射ラベルの RP バーコードを読んでオーダーと照合した結果。施設設定で照合を出すときだけ、実施のハブ(Procedure)に付く。実施者はログイン中の医療従事者で代替する。
+
+- status = verified(照合済)/ skipped(スキップ)。patient = matched(患者番号が一致)/ not-scanned(読んでいない)。performer = login(実施者がログイン中の医療従事者)/ missing(ログインに医療従事者が紐づかない)。
+- rp = 一致した RP 番号(1 件ごとに 1 要素、valueString)。
+- reason = スキップの理由(injection-verification-skip-reason の coding + 補足の text。スキップで理由を選んだときだけ)。
+- at = 照合を終えた・スキップした日時。"""
+Context: Procedure
+* insert FCMeta
+* extension contains
+    status 1..1 and
+    patient 1..1 and
+    performer 1..1 and
+    rp 0..* and
+    reason 0..1 and
+    at 1..1
+* extension[status].value[x] only code
+* extension[status].valueCode from InjectionVerificationStatusVS (required)
+* extension[patient].value[x] only code
+* extension[patient].valueCode from InjectionVerificationPatientVS (required)
+* extension[performer].value[x] only code
+* extension[performer].valueCode from InjectionVerificationPerformerVS (required)
+* extension[rp].value[x] only string
+* extension[reason].value[x] only CodeableConcept
+* extension[reason].valueCodeableConcept from InjectionVerificationSkipReasonVS (required)
+* extension[at].value[x] only dateTime
