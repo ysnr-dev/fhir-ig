@@ -93,7 +93,7 @@ QA に残るエラーは、アプリ側の既知の非準拠(`known-issues.md` �
 - Profile の `Id` は `fc-<resource>-<variant>`、`Name` は `FC_<Resource>_<Variant>`。
 - コードが列挙されている CodeSystem は `content = #complete` + 日本語 display + 対の ValueSet(`<id>-vs`)。院内マスタ由来は `content = #not-present`。
 - 具象プロファイルには必ず 1 件以上の例を書く(IG Publisher がプロファイルで検証するので、FSH がアプリの出力と合っているかの主な確認手段)。
-- 本文・Title・display は日本語。
+- 本文・Title・display は日本語。全アーティファクトに `language = ja` を付ける(`FCMeta` に含まれる。無いと `i18n-default-lang: ja` の展開表で「Display (ja)」列が空になる)。
 - 例はアプリの build 関数の出力をそのまま写す(`code.text`、`lastModified`、`description` のように常に出る要素を省かない。コードの値はマスタ・seed にある実際の形にする)。
 - アプリが条件付きでしか出さない要素を `1..1` にしない(入外区分の category、診療科コードの identifier など、画面で未選択にできるものは `0..1 MS`)。
 - CodeSystem の display はアプリのコードにある表示名と一字一句合わせる(pattern に display を入れると `display-warnings` でも救われない)。

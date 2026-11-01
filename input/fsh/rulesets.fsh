@@ -1,5 +1,7 @@
-// 全アーティファクト共通のメタデータ。
+// 全アーティファクト共通のメタデータ。language は display・Title が日本語であることを Publisher に伝える
+// (無いと ValueSet の展開表の「Display (ja)」列が空になる)。
 RuleSet: FCMeta
+* ^language = #ja
 * ^status = #draft
 * ^experimental = false
 * ^publisher = "ysnr-dev"
