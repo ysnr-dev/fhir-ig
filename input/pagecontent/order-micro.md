@@ -1,5 +1,15 @@
 ### 構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;order header"]
+  SG["ServiceRequest&lt;br/&gt;specimen group"] -- basedOn --> SR
+  SG -. contained .-> CS["Specimen&lt;br/&gt;contained specimen"]
+  IT["ServiceRequest&lt;br/&gt;test item"] -- basedOn --> SG
+  DR["DiagnosticReport&lt;br/&gt;result report"] -- basedOn --> SR
+  DR -- specimen --> RS["Specimen"]
+  DR -- result --> OB["Observation&lt;br/&gt;finding / isolate / susceptibility"]
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

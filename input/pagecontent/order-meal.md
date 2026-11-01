@@ -1,5 +1,12 @@
 ### 構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;meal order"]
+  SR -- supportingInfo --> AI["AllergyIntolerance&lt;br/&gt;food allergy"]
+  TK["Task&lt;br/&gt;meal allergy check"] -- focus --> SR
+  OB["Observation&lt;br/&gt;intake"] -- basedOn --> SR
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

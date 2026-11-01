@@ -1,5 +1,13 @@
 ### 構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;request"]
+  TK["Task&lt;br/&gt;medication-guidance"] -- focus --> SR
+  TK -- owner --> PH["Practitioner&lt;br/&gt;pharmacist"]:::ext
+  PR["Procedure&lt;br/&gt;session"] -- basedOn --> SR
+  classDef ext stroke-dasharray: 4 3
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

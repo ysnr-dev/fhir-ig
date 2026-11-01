@@ -1,5 +1,19 @@
 ### 構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;order header"]
+  IT["ServiceRequest&lt;br/&gt;item"] -- basedOn --> SR
+  CH["ServiceRequest&lt;br/&gt;set member"] -- basedOn --> IT
+  AP["Appointment"] -- basedOn --> SR
+  TK["Task&lt;br/&gt;rad-exam"] -- focus --> SR
+  PH["Procedure&lt;br/&gt;record hub"] -- basedOn --> SR
+  P2["Procedure&lt;br/&gt;additional procedure"] -- partOf --> PH
+  MA["MedicationAdministration&lt;br/&gt;contrast medium"] -- partOf --> PH
+  OD["Observation&lt;br/&gt;dose"] -- partOf --> PH
+  DR["DiagnosticReport&lt;br/&gt;imaging report"] -- basedOn --> SR
+  DR -- result --> OB["Observation&lt;br/&gt;finding"]
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

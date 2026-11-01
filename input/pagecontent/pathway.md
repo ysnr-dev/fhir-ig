@@ -4,6 +4,26 @@
 
 ### 木の構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  AP["CarePlan&lt;br/&gt;application (root)"]
+  EV["CarePlan&lt;br/&gt;day"] -- partOf --> AP
+  UN["CarePlan&lt;br/&gt;OAT unit"] -- partOf --> AP
+  UN -- partOf --> EV
+  UN -- goal --> OG["Goal&lt;br/&gt;outcome"]
+  AS["CarePlan&lt;br/&gt;assessment"] -- partOf --> AP
+  AS -- partOf --> EV
+  AS -- partOf --> UN
+  AS -- goal --> AG["Goal&lt;br/&gt;assessment"]
+  TP["Procedure&lt;br/&gt;task"] -- basedOn --> AS
+  TP -- basedOn --> OH["ServiceRequest&lt;br/&gt;order header"]:::ext
+  RO["Observation&lt;br/&gt;result"] -- basedOn --> AS
+  EO["Observation&lt;br/&gt;outcome evaluation"] -- basedOn --> UN
+  VT["Task&lt;br/&gt;pathway-variance"] -- focus --> EO
+  VT -- basedOn --> UN
+  EG["Goal&lt;br/&gt;application end"] -. "identifier (apply-goal-id)" .- AP
+  classDef ext stroke-dasharray: 4 3
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

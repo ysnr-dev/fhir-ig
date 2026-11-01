@@ -1,5 +1,18 @@
 ### 構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;order header"]
+  IT["ServiceRequest&lt;br/&gt;specimen item"] -- basedOn --> SR
+  IT -. contained .-> CS["Specimen&lt;br/&gt;contained specimen"]
+  SR -. "patho-schema-image (url)" .-> BI["Binary&lt;br/&gt;schema image"]
+  SR -- patho-clinical-info-questionnaire-response --> CQ["QuestionnaireResponse&lt;br/&gt;clinical information"]
+  TK["Task&lt;br/&gt;patho-exam"] -- focus --> SR
+  DR["DiagnosticReport&lt;br/&gt;pathology report"] -- basedOn --> SR
+  DR -- patho-diagnosis-response --> DQ["QuestionnaireResponse&lt;br/&gt;diagnosis template"]
+  DR -- specimen --> RS["Specimen"]
+  DR -- result --> OB["Observation&lt;br/&gt;per section"]
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

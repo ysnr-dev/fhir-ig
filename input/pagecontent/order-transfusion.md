@@ -1,5 +1,14 @@
 ### 構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;order header"]
+  IT["ServiceRequest&lt;br/&gt;product item"] -- basedOn --> SR
+  TK["Task&lt;br/&gt;transfusion"] -- focus --> SR
+  PH["Procedure&lt;br/&gt;record hub"] -- basedOn --> SR
+  MA["MedicationAdministration&lt;br/&gt;per bag"] -- partOf --> PH
+  OB["Observation&lt;br/&gt;transfusion reaction"] -- partOf --> PH
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

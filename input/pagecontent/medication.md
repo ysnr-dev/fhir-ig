@@ -1,5 +1,18 @@
 ### 処方
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;order header"]
+  MR["MedicationRequest&lt;br/&gt;drug line"] -- basedOn --> SR
+  TD["Task&lt;br/&gt;rx-dispense"] -- focus --> SR
+  TI["Task&lt;br/&gt;rx-inquiry"] -- focus --> SR
+  TV["Task&lt;br/&gt;rx-verification"] -- focus --> SR
+  PR["Procedure&lt;br/&gt;administration record"] -- basedOn --> SR
+  SR -. orderDetail .-> MR
+  MD["MedicationDispense&lt;br/&gt;dispense"] -- authorizingPrescription --> MR
+  MA["MedicationAdministration"] -- partOf --> PR
+  MA -- request --> MR
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>
@@ -48,6 +61,20 @@
 - 持参薬の継続から作った行は `supportingInformation` が MedicationStatement を指します。
 
 ### 注射
+
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;daily order"]
+  SF["ServiceRequest&lt;br/&gt;first day of series"]
+  SR -. "requisition (series)" .- SF
+  MR["MedicationRequest&lt;br/&gt;drug line"] -- basedOn --> SR
+  TJ["Task&lt;br/&gt;injection"] -- focus --> SR
+  TI["Task&lt;br/&gt;rx-inquiry"] -- focus --> SR
+  TV["Task&lt;br/&gt;rx-verification"] -- focus --> SF
+  PR["Procedure&lt;br/&gt;administration record"] -- basedOn --> SR
+  MD["MedicationDispense&lt;br/&gt;issue"] -- authorizingPrescription --> MR
+  MA["MedicationAdministration"] -- partOf --> PR
+  MA -- request --> MR
+</code></pre></div>
 
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>

@@ -2,6 +2,13 @@
 
 看護指示は指示 1 行ごとに 1 件の ServiceRequest で、ヘッダ・明細の区別がありません。
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;nursing order"]
+  TK["Task&lt;br/&gt;nursing"] -- focus --> SR
+  OB["Observation&lt;br/&gt;observation record"] -- basedOn --> SR
+  PR["Procedure&lt;br/&gt;nursing action"] -- basedOn --> SR
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

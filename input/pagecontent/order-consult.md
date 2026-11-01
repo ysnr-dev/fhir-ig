@@ -1,5 +1,12 @@
 ### 構造
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;consult request"]
+  TK["Task&lt;br/&gt;consult"] -- focus --> SR
+  CN["Composition&lt;br/&gt;reply"] -- event.detail --> SR
+  SR -- "consult-reply (extension)" --> CN
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

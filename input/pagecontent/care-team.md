@@ -10,6 +10,15 @@ NST・ICT・褥瘡対策・緩和ケアなどの組織的なチームは **CareT
 
 ### チーム依頼
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;team request"]
+  CT["CareTeam"]:::ext
+  SR -- performer --> CT
+  TK["Task&lt;br/&gt;team-request"] -- focus --> SR
+  CN["Composition&lt;br/&gt;round note"] -- event.detail --> SR
+  classDef ext stroke-dasharray: 4 3
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

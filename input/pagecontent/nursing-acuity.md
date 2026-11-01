@@ -2,6 +2,17 @@
 
 重症度、医療・看護必要度の評価は、患者 × 日の Observation 1 件です。評価票の項目・配点はアプリが版ごとに持ち、Observation には版のコードと項目ごとの値を書きます。
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  OB["Observation&lt;br/&gt;nursing acuity"]
+  EN["Encounter&lt;br/&gt;admission"]:::ext
+  PT["Practitioner&lt;br/&gt;assessor"]:::ext
+  LO["Location&lt;br/&gt;reporting unit"]:::ext
+  OB -- encounter --> EN
+  OB -- performer --> PT
+  OB -- "order-ward (extension)" --> LO
+  classDef ext stroke-dasharray: 4 3
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

@@ -2,6 +2,16 @@
 
 処置は放射線検査と同じ「ヘッダ + 明細」構造で、`priority`・明細の category / reason / note / 拡張を持たない簡素な形です。
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;order header"]
+  IT["ServiceRequest&lt;br/&gt;item"] -- basedOn --> SR
+  AP["Appointment"] -- basedOn --> SR
+  TK["Task&lt;br/&gt;treatment"] -- focus --> SR
+  PH["Procedure&lt;br/&gt;record hub"] -- basedOn --> SR
+  P2["Procedure&lt;br/&gt;additional procedure"] -- partOf --> PH
+  MA["MedicationAdministration&lt;br/&gt;drug"] -- partOf --> PH
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

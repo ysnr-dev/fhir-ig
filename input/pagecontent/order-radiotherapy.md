@@ -2,6 +2,16 @@
 
 放射線治療は mCODE Radiotherapy を模した設計で、コース処方を 1 件の ServiceRequest に、標的体積とフェーズを複合拡張で持ちます。
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;course prescription"]
+  TK["Task&lt;br/&gt;radiotherapy"] -- focus --> SR
+  PF["Procedure&lt;br/&gt;fraction"] -- basedOn --> SR
+  PS["Procedure&lt;br/&gt;course summary"] -- basedOn --> SR
+  QR["QuestionnaireResponse&lt;br/&gt;weekly review"] -- basedOn --> SR
+  AE["Observation&lt;br/&gt;adverse event"] -- basedOn --> SR
+  TR["Task&lt;br/&gt;radiotherapy-review-due"] -- focus --> SR
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>

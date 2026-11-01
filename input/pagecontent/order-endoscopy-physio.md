@@ -2,6 +2,18 @@
 
 内視鏡と生理検査は放射線検査と同じ構造です(JJ1017 と bodySite は持たない)。
 
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  SR["ServiceRequest&lt;br/&gt;order header"]
+  IT["ServiceRequest&lt;br/&gt;item"] -- basedOn --> SR
+  AP["Appointment"] -- basedOn --> SR
+  TK["Task&lt;br/&gt;endoscopy-exam / physio-exam"] -- focus --> SR
+  PH["Procedure&lt;br/&gt;record hub"] -- basedOn --> SR
+  P2["Procedure&lt;br/&gt;additional procedure"] -- partOf --> PH
+  MA["MedicationAdministration&lt;br/&gt;drug"] -- partOf --> PH
+  DR["DiagnosticReport&lt;br/&gt;findings report"] -- basedOn --> SR
+  DR -- result --> OB["Observation&lt;br/&gt;finding"]
+</code></pre></div>
+
 <table class="grid" style="clear: both;">
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>
