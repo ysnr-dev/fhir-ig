@@ -55,7 +55,7 @@
 
 ### JP Core との関係
 
-検体検査の報告と Observation にアプリは `meta.profile` = JP_DiagnosticReport_LabResult / JP_Observation_LabResult を付けますが、category の system(HL7 observation-category)や報告の category / code の持ち方が JP Core 1.2.0 の定義と異なります。本 IG では DiagnosticReport を JP_DiagnosticReport_Common から、Observation を base から派生させています([既知の非準拠](known-issues.html))。
+検体検査の報告(DiagnosticReport)は JP_DiagnosticReport_Common から、結果項目(Observation)は FHIR の基本定義から派生しています。
 
 ### 例
 

@@ -6,7 +6,7 @@ Id: fc-micro-order-header
 Title: "細菌検査オーダー ヘッダ"
 Description: """細菌検査オーダーのヘッダ。code は持たない。進捗の Task は無い。ServiceRequest.status は常に active で、結果の有無は basedOn で紐付く DiagnosticReport(preliminary 中間報告 / final 最終報告)で読む。
 
-依頼科・病棟(order-department / order-ward)と先行抗菌薬・検査目的の拡張を並べて持つ。2026-10-03 より前のヘッダはほとんどが依頼科・病棟を持たない(既知の問題)。"""
+依頼科・病棟(order-department / order-ward)と先行抗菌薬・検査目的の拡張を並べて持つ。"""
 * category[orderType] = $order-type#micro "細菌検査"
 * priority 1..1 MS
 * priority from FCPriorityRoutineUrgentVS (required)

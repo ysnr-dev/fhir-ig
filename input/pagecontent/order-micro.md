@@ -31,8 +31,6 @@
 - 検体グループの contained Specimen: `type` = JANIS 検体種別、`collection.bodySite` = 採取部位(`micro-collection-site`)+ 左右(`micro-laterality`)、`collection.method` = 採取方法。
 - 検査項目の `code` = `micro-order-item`(培養・同定・感受性・塗抹など)。
 
-2026-10-03 より前に書かれた細菌検査ヘッダは、ほとんどが依頼科・病棟を持ちません([既知の問題](known-issues.html))。
-
 ### 結果
 
 [検査結果・報告](results.html) の細菌検査を参照。

@@ -69,6 +69,6 @@ fhir-client が `identifier.system` / `accessionIdentifier.system` / `requisitio
 
 #### system を持たない identifier
 
-QuestionnaireResponse.identifier は system を持たず、value = `{施設番号}^{患者ID}^{uuid}` です([既知の非準拠](known-issues.html))。
+QuestionnaireResponse.identifier は system を持たず、value = `{施設番号}^{患者ID}^{uuid}` です。
 
 DICOM 取込の ImagingStudy のアクセッション番号も system を持たず、`type` = v2-0203#ACSN と value だけです。

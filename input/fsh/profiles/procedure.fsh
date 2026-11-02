@@ -250,7 +250,7 @@ Profile: FC_NursingActionProcedure
 Parent: Procedure
 Id: fc-nursing-action-procedure
 Title: "看護行為 実施記録"
-Description: "看護行為(MEDIS 看護行為マスタ)の指示の実施。category = order-type#nursing、code = 指示の code をそのまま写す(master-nursingAction-16digits と、8 桁管理番号 urn:oid:1.2.392.200119.4.704 の 2 coding + text)。Task は変えない。identifier(nursing-perform-entry)で同じラウンドの記録を束ねる。アプリは meta.profile に JP_Procedure を付けるが、JP_Procedure の nurse スライスは system を medis.or.jp の URL に固定しつつ ValueSet が urn:oid:1.2.392.200119.4.701 のコードだけを含むため、どのコードも準拠できない。本 IG では base から派生する(既知の非準拠)。"
+Description: "看護行為(MEDIS 看護行為マスタ)の指示の実施。category = order-type#nursing、code = 指示の code をそのまま写す(master-nursingAction-16digits と、8 桁管理番号 urn:oid:1.2.392.200119.4.704 の 2 coding + text)。Task は変えない。identifier(nursing-perform-entry)で同じラウンドの記録を束ねる。"
 * insert FCMeta
 * category 1..1 MS
 * category.coding 1..*

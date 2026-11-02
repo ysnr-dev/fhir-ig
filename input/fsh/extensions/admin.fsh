@@ -122,7 +122,7 @@ Context: Encounter
 Extension: ScheduleSlotPattern
 Id: schedule-slot-pattern
 Title: "予約枠の生成パターン"
-Description: "Slot を生成するためのパターン。JSON 文字列 `{\"weekdays\": [..], \"blocks\": [{\"start\": \"09:00\", \"end\": \"12:00\"}], \"durationMinutes\": 15, \"capacity\": 1}` を valueString に入れる(既知の非準拠パターン)。"
+Description: "Slot を生成するためのパターン。JSON 文字列 `{\"weekdays\": [..], \"blocks\": [{\"start\": \"09:00\", \"end\": \"12:00\"}], \"durationMinutes\": 15, \"capacity\": 1}` を valueString に入れる。"
 Context: Schedule
 * insert FCMeta
 * value[x] only string

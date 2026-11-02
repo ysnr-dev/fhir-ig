@@ -53,7 +53,7 @@ Profile: FC_PrescriptionMedicationRequest
 Parent: MedicationRequest
 Id: fc-prescription-medication-request
 Title: "処方の薬剤行"
-Description: """処方の薬剤 1 行。JP Core の JP_MedicationRequest を意識した形(RP 番号・RP 内連番の identifier)だが、doseQuantity に UCUM の code を持たない(unit 文字列のみ)ため JP_MedicationRequest には準拠せず、base から派生する(既知の非準拠)。
+Description: """処方の薬剤 1 行。
 
 - identifier: RP 番号(Medication-RPGroupNumber)と RP 内連番(MedicationAdministrationIndex)。同じ RP 番号の行が 1 つの RP。用法・日数・回数は RP 内の全行に複製する。
 - basedOn = 処方ヘッダ。authoredOn はヘッダと同じ。
@@ -152,8 +152,6 @@ Id: fc-injection-medication-request
 Title: "注射の薬剤行"
 Description: """注射の薬剤 1 行。identifier(RP 番号・RP 内連番)と basedOn は処方と同じ。medication は medicine-code + YJ コード。
 
-JP Core の JP_MedicationRequest_Injection は medication を Reference(JP_Medication)に限定し、JP_MedicationRequest は doseQuantity に UCUM code を要求するが、アプリはどちらも満たさないため base から派生する(既知の非準拠)。
-
 dosageInstruction[0]:
 - text = 要約。timing.event[] = 投与開始時刻。
 - extension: injection-usage-type(点滴 / ワンショット)、JP_MedicationDosage_Line(injection-line)、injection-scheduled-period(投与時刻ごとの開始・終了)。
@@ -203,8 +201,7 @@ Description: """処方の調剤、注射の払出。MedicationRequest ごとに 
 - status = completed。authorizingPrescription[0] = MedicationRequest。whenHandedOver = 調剤日時。
 - medicationCodeableConcept は処方と同じ系。substitution.wasSubstituted = 処方と異なるコードで調剤したとき true(一般名処方では常に false)。
 - quantity {value, unit}: 処方は、内服(頓用以外)= 1 日量 × 投与日数、頓用 = 1 回量 × 投与回数、それ以外(外用など)= 用量そのまま。力価で出たオーダーは換算マスタで製剤の数量に直す。注射は 本数 × その日の投与回数。
-- daysSupply(UCUM d)は内服処方のみ。performer[0].actor = 薬剤師。
-- JP_MedicationDispense は RP 内連番の identifier を必須とするが、アプリは identifier を付けないため base から派生する(既知の非準拠)。"""
+- daysSupply(UCUM d)は内服処方のみ。performer[0].actor = 薬剤師。"""
 * insert FCMeta
 * status = #completed
 * subject 1..1
@@ -227,8 +224,7 @@ Description: """薬剤の投与記録。実施記録の Procedure ハブ(与薬 
 - request = 元の MedicationRequest(オーダーに無い薬剤を投与したときは無し)。
 - effectiveDateTime または effectivePeriod。dosage の route / site / method / rateQuantity はオーダーから複製。dose は投与した量で、与薬では処方の 1 回量(doseQuantity。1 日量しか持たない明細は 1 日量 ÷ 1 日の服用回数)、不均等投与はその枠の量。
 - 注射のインスリンは dose に UCUM [iU] を持つ(経過表はこれでインスリンの行を作る)。スケールの薬剤は 0 単位でも dose を残し、supportingInformation = スケールに使った測定値(血糖値または主食の摂取量の Observation)、note = 手入力した主食の摂取量・フリースケールで選んだ行(「スケール: 条件」)・案内量と変えた理由。
-- medication-lot-number = 薬剤のロット番号(薬剤付加情報マスタでロット管理にした薬。注射・処置・手術・内視鏡・放射線の実施入力と、ロット管理画面の後入力)。輸血製剤は transfusion-lot-number。
-- JP_MedicationAdministration は RP 内連番の identifier を必須とするが、アプリは identifier を付けないため base から派生する(既知の非準拠)。"""
+- medication-lot-number = 薬剤のロット番号(薬剤付加情報マスタでロット管理にした薬。注射・処置・手術・内視鏡・放射線の実施入力と、ロット管理画面の後入力)。輸血製剤は transfusion-lot-number。"""
 * insert FCMeta
 * subject 1..1
 * subject only Reference(FC_Patient)
@@ -249,8 +245,7 @@ Description: """入院時の持参薬。薬剤ごとに 1 件の MedicationState
 - status: active(未鑑別・未判断・継続)/ on-hold(休止)/ stopped(中止)/ not-taken / completed(退院時)/ entered-in-error。
 - medicationCodeableConcept は処方と同じ系、同定できないときは text のみ。dosage[0] は処方と同じ形(用法を選んだ内服は doseQuantity = 1 回量・rateRatio = 1 日量、自由記載の用法は timing.code.text で doseQuantity = 1 回量のみ)。effectivePeriod.end = 最終服用。
 - 登録時の情報は brought-medication-info、薬剤部の鑑別は brought-medication-identification、医師の判断は brought-medication-decision(内容は statusReason = brought-medication-decision CodeSystem)。
-- 「継続」は処方区分 brought の院内処方を同じ transaction で作り、decision.convertedOrder がそれを指す。処方は 1 日量で入力した形(prescription-dose-basis 無し)で作り、内服(頓用以外)の 1 日量は 1 回量 × 1 日の服用回数にする。
-- JP_MedicationStatement は dosage の doseQuantity に UCUM code を要求するが、アプリは unit 文字列だけを持つため base から派生する(既知の非準拠)。"""
+- 「継続」は処方区分 brought の院内処方を同じ transaction で作り、decision.convertedOrder がそれを指す。処方は 1 日量で入力した形(prescription-dose-basis 無し)で作り、内服(頓用以外)の 1 日量は 1 回量 × 1 日の服用回数にする。"""
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * context only Reference(FC_InpatientEncounter)

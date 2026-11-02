@@ -8,7 +8,6 @@ Id: fc-lab-diagnostic-report
 Title: "検体検査 報告"
 Description: """検体検査の結果報告。
 
-- アプリは meta.profile に JP_DiagnosticReport_LabResult を付けるが、category / code の持ち方が JP Core と異なる(v2-0074 LAB と LOINC 11502-2)ため、本 IG では JP_DiagnosticReport_Common から派生する(既知の非準拠)。
 - status: preliminary 中間報告 / final 最終報告 / corrected 訂正報告(final / corrected の報告を編集保存すると必ず corrected)。
 - category[0] = v2-0074#LAB、category[1] = 入院・外来区分(lab-result-setting)。code = LOINC 11502-2(text 臨床検査結果)。
 - effectiveDateTime = 検体日(日付のみ)、issued = 保存日時。performer = 自院 Organization と入力者 Practitioner。
@@ -44,7 +43,6 @@ Id: fc-lab-result-observation
 Title: "検体検査 結果項目"
 Description: """検体検査の項目ごとの結果。
 
-- アプリは meta.profile に JP_Observation_LabResult を付けるが、category の system が HL7 observation-category(JP Core は JP_SimpleObservationCategory_CS)なので、本 IG では base から派生する(既知の非準拠)。
 - status は報告と同じ。category = observation-category#laboratory。
 - code.coding は [lab-result-item, jlac11, jlac10, lab-item-abbreviation(code = 結果項目コード、display = 略称)] の順。施設の結果項目コードを持たない項目(JLAC11 だけで取り込んだ結果)は jlac11 から始まる。
 - value: マスタの data_type が PQ → valueQuantity(UCUM)、CD / CO → valueCodeableConcept(system はマスタの value_code_system)、それ以外 → valueString。

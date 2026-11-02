@@ -110,8 +110,6 @@ pages:
     title: 予約(Schedule / Slot / Appointment)
   notifications.md:
     title: 通知 Task と Provenance
-  known-issues.md:
-    title: 既知の非準拠・不具合
   downloads.md:
     title: ダウンロード
 
@@ -121,7 +119,6 @@ menu:
     共通規約: guidance-common.html
     用語: guidance-terminology.html
     識別子: guidance-identifiers.html
-    既知の問題: known-issues.html
   オーダー: orders.html
   薬剤: medication.html
   結果・実施:

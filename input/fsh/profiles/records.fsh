@@ -130,7 +130,7 @@ Title: "テンプレート(Questionnaire)"
 Description: """診療記録・オーダー・報告書などで使うテンプレート。アプリは meta.profile に JASPEHR の jaspehr-questionnaire を付け、上流サーバーは JASPEHR の不変条件で検証する。JASPEHR パッケージは公開レジストリに無く、IG Publisher でのスナップショット生成にも問題があるため、本 IG では base から派生し JASPEHR への準拠は本文で述べる。
 
 - url / version / name / title / status / subjectType = Patient。url は `http://fhir-client.local/Questionnaire/{id}` など。
-- 標準拡張: questionnaire-itemControl、choiceOrientation、hidden、maxOccurs、minValue、maxValue、maxDecimalPlaces、questionnaire-unit(system は UCUM 固定だが、code には「回」「本」など UCUM でない単位文字列も入る。既知の非準拠)、regex、designNote、variable、questionnaire-itemMedia(Binary)。SDC: initialExpression、calculatedExpression、sdc-questionnaire-observationExtract、sdc-questionnaire-observation-extract-category(2026-10-03 より前のテンプレートは SDC に無い sdc-observationExtract-category を持つ。アプリは両方を読む)。
+- 標準拡張: questionnaire-itemControl、choiceOrientation、hidden、maxOccurs、minValue、maxValue、maxDecimalPlaces、questionnaire-unit、regex、designNote、variable、questionnaire-itemMedia(Binary)。SDC: initialExpression、calculatedExpression、sdc-questionnaire-observationExtract、sdc-questionnaire-observation-extract-category。
 - 本 IG の拡張: questionnaire-template-category(分類)、item に questionnaire-organization-field / questionnaire-practitioner-field / questionnaire-practitioner-role-default / questionnaire-login-autofill(いずれもグループ直下の項目にだけ付く。role-default と login-autofill は practitioner-field と組で使う)。
 - item.code = observation-item や JP_ObservationSocialHistoryCode_CS(抽出 Observation の code になる)。
 - 上流サーバーは JASPEHR の不変条件(choice には itemControl、repeats には maxOccurs など)を検証する。"""
@@ -153,7 +153,7 @@ Description: """テンプレートの記入。アプリは meta.profile に JASP
 
 - questionnaire = テンプレートの canonical(url|version)。status: in-progress / completed / amended。authored。
 - contained Practitioner(id = practitioner、name.text = 記入者名のみ)を author で参照する。
-- identifier.value = \"{施設番号}^{患者ID}^{uuid}\"(system 無し。既知の非準拠)。
+- identifier.value = \"{施設番号}^{患者ID}^{uuid}\"(system 無し)。
 - basedOn = 関連するオーダー(放射線治療の週次診察など)。partOf = この回答が一部をなす記録(NCD の症例登録は手術の実施記録のハブ Procedure。更新では保存済みの値を引き継ぐ)。
 - encounter = 回答が属する入院(看護プロファイル。施設設定で並べたテンプレートの区画ごとに 1 入院 1 件で、書き直しは同じ回答の更新)。encounter を持つ回答は入院単位の書類として扱い、カルテの時系列には出さない。更新では保存済みの値を引き継ぐ。
 - questionnaire-response-problem = 対象プロブレム。order-department = 記録した診療科(カルテ・テンプレートの記入で付く。更新では元の値を引き継ぐ)。item の questionnaire-response-annotated-image = シェーマに書き込んだ画像(Binary)。

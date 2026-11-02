@@ -84,8 +84,8 @@ Java 17 以上・jekyll・sushi がある環境では `./_build.sh` を直接実
 4. ビルド結果の QA(エラー / 警告数)は Actions の Job Summary に出る。`qa.html` は公開先の `/qa.html`。
 
 ビルドが失敗するのは SUSHI のエラーと IG Publisher の異常終了だけで、IG Publisher の QA のエラー・警告では失敗しません。
-QA に残るエラーは、アプリ側の既知の非準拠(`known-issues.md` に記載: 処方・注射ヘッダの prr-1、jpfhir-terminology に無い MEDIS コード、
-テンプレートの questionnaire-itemControl の system が HL7 の正式な URL と違う、様式テンプレートの Questionnaire の url が `{canonical}/Questionnaire/{id}` の形でない)と、院内マスタ由来コードへの narrative リンクだけです。
+QA に残るエラーは、処方・注射ヘッダの prr-1、jpfhir-terminology に無い MEDIS コード、
+テンプレートの questionnaire-itemControl の system、様式テンプレートの Questionnaire の url の形、院内マスタ由来コードへの narrative リンクだけです。
 
 ## 書き方の規約
 

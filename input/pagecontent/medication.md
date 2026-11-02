@@ -29,7 +29,7 @@
 
 #### 見分け方
 
-処方のヘッダは、ほかのオーダーと同じく `ServiceRequest.category` の先頭にオーダー種別 `order-type#prescription` を持ちます。2026-10-04 より前のヘッダは種別を持たなかったので、`_history` の旧版を読むときは [既知の非準拠・不具合](known-issues.html) を参照してください。
+処方のヘッダは、ほかのオーダーと同じく `ServiceRequest.category` の先頭にオーダー種別 `order-type#prescription` を持ちます。
 
 #### 区分
 
@@ -50,7 +50,7 @@
 | 頓用 | 1 回量 | 持たない |
 | 外用など(日数を持たないもの) | 全量 | 持たない |
 
-- 内服の 1 回量と 1 日量は、入力した方からもう一方を 1 日の服用回数(用法コード 4 桁目。`A` = 10 回 …)で換算し、小数第 3 位で丸めます。医師が 1 回量・1 日量のどちらで入れたかは、ヘッダの `prescription-dose-basis` 拡張(1 回量で入れた処方だけ `valueCode = single`)に残し、編集・DO で同じ区分のフォームを開くのに使います。量の形は区分によりません。2026-11-01 より前の処方は内服の 1 日量を `doseQuantity` に持っていました([既知の非準拠・不具合](known-issues.html))。
+- 内服の 1 回量と 1 日量は、入力した方からもう一方を 1 日の服用回数(用法コード 4 桁目。`A` = 10 回 …)で換算し、小数第 3 位で丸めます。医師が 1 回量・1 日量のどちらで入れたかは、ヘッダの `prescription-dose-basis` 拡張(1 回量で入れた処方だけ `valueCode = single`)に残し、編集・DO で同じ区分のフォームを開くのに使います。量の形は区分によりません。
 - 量を力価(原薬量)で指示した行は `doseAndRate[0].type` = JP Core の力価区分(`http://jpfhir.jp/fhir/core/mhlw/CodeSystem/MedicationIngredientStrengthStrengthType`)`#2`「原薬量」で、単位は mg など力価の単位です。`type` の無い量は製剤量(薬価算定単位)として読みます。調剤の数量とレセコンへの数量は、投与量換算マスタ(backend)で製剤の数量に直します。
 - 調剤の数量は 1 日量 × 投与日数(頓用は 1 回量 × 回数)です。
 - `additionalInstruction[]` = JAMI 補足用法コード(`urn:oid:1.2.392.200250.2.2.20.22`: I 日数間隔 / W 曜日 / D 日付 / C 期間内回数、不均等投与 V)と用法コメント(text のみ)。
@@ -130,7 +130,7 @@
 3. 調剤登録・払出登録の transaction で、そのオーダーの未対応の回答通知を completed にします。
 4. 取下げ: 照会を cancelled にし、進捗 Task を受付済へ戻します。
 
-`executionPeriod.start` は on-hold の間も最初に受け付けた時刻のままです。進捗 Task の `note` は、この仕組みより前に調剤登録・払出登録で書いた照会の記録で、今は書きません([既知の非準拠・不具合](known-issues.html))。
+`executionPeriod.start` は on-hold の間も最初に受け付けた時刻のままです。
 
 ### 処方監査
 
@@ -167,7 +167,7 @@
 
 ### JP Core との関係
 
-処方の MedicationRequest は JP Core の JP_MedicationRequest を意識した形(RP 番号・RP 内連番の identifier 必須スライス)ですが、`doseQuantity` に UCUM の code を持たないため JP_MedicationRequest には準拠せず、本 IG のプロファイルは base から派生しています。注射も同様で、JP_MedicationRequest_Injection が要求する `medicationReference` ではなく `medicationCodeableConcept` を使います。MedicationDispense / MedicationAdministration も JP Core が要求する RP 内連番の identifier を持ちません([既知の非準拠](known-issues.html))。
+処方・注射の MedicationRequest は JP Core の RP 番号・RP 内連番の identifier を持ちます。MedicationRequest / MedicationDispense / MedicationAdministration / MedicationStatement のプロファイルは FHIR の基本定義から派生しています。
 
 ### 例
 
