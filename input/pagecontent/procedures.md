@@ -28,11 +28,12 @@
 | 指導・管理料 | [FC_MedicalManagementProcedure](StructureDefinition-fc-medical-management-procedure.html) | 算定する項目ごと(加算は partOf = 項目)、code = `medical-management-procedure-code`(レセ電算コード)、performedDateTime = 算定日、note は持たない |
 | 放射線治療 照射 | [FC_RadiotherapyFractionProcedure](StructureDefinition-fc-radiotherapy-fraction-procedure.html) | category に `radiotherapy-procedure#fraction`、status preparation → completed / not-done / entered-in-error、performedPeriod(時刻あり)または performedDateTime(日付のみ)、`radiotherapy-fraction` 拡張(fractionNumber はフェーズ内の回数) |
 | 放射線治療 治療終了サマリー | [FC_RadiotherapyCourseSummaryProcedure](StructureDefinition-fc-radiotherapy-course-summary-procedure.html) | category に `#course-summary`、performedPeriod(日付のみ)、outcome、`radiotherapy-course-summary` 拡張 |
-| 輸血 | [FC_TransfusionProcedure](StructureDefinition-fc-transfusion-procedure.html) | バッグごとの MedicationAdministration(単位数・ロット番号)、輸血副作用 Observation |
+| 輸血 | [FC_TransfusionProcedure](StructureDefinition-fc-transfusion-procedure.html) | バッグごとの [FC_TransfusionMedicationAdministration](StructureDefinition-fc-transfusion-medication-administration.html)(単位数・製剤番号・型。入れなかったバッグは not-done)、輸血副作用 Observation、観察時点のバイタル、投与時の照合(`transfusion-verification`)。出庫と自己血の採血は別のハブ(category = `procedure-category`、[輸血](order-transfusion.html)) |
 | 与薬 | [FC_OralAdministrationProcedure](StructureDefinition-fc-oral-administration-procedure.html) | category = prescription、服用予定ごと(`medication-schedule-slot`)、completed / not-done |
 | 注射 | [FC_InjectionProcedure](StructureDefinition-fc-injection-procedure.html) | completed / stopped / not-done、performedPeriod、3点認証の照合結果(`injection-verification`) |
 | 看護行為 | [FC_NursingActionProcedure](StructureDefinition-fc-nursing-action-procedure.html) | code = 指示の MEDIS 看護行為(16 桁コード + 8 桁管理番号)、identifier = nursing-perform-entry |
 | パスのタスク | [FC_PathwayTaskProcedure](StructureDefinition-fc-pathway-task-procedure.html) | ePath の Procedure。ハブではない |
+| 留置物 | [FC_LineDrainProcedure](StructureDefinition-fc-line-drain-procedure.html) | オーダーに属さない(category = `procedure-category#line-drain`)。ハブではない。[留置物](line-drain.html) を参照 |
 
 ### MedicationAdministration の共通形
 

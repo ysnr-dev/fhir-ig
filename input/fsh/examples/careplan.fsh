@@ -1,4 +1,5 @@
 // クリニカルパスの CarePlan 木の例。identifier.value は親の値にピリオドで連結する(ePath の規則)。
+// 病日 1(手術当日、主要イベントあり)と病日 2(術後 1 日目、評価あり)の 2 日分。
 
 Instance: example-pathway-apply-care-plan
 InstanceOf: FC_PathwayApplyCarePlan
@@ -18,6 +19,112 @@ Description: "パス適用(根)の例"
 * period.start = "2026-04-08"
 * period.end = "2026-04-15"
 * addresses = Reference(Condition/example-condition)
+* extension[version].valueString = "1.0"
+* extension[1].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanAdaptiveCriteriaConfirmation"
+* extension[1].valueCode = #1
+* extension[2].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanAdaptiveCriteriaText"
+* extension[2].valueString = "大腿骨頚部骨折に対する人工骨頭挿入術。"
+* extension[3].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanScheduledDays"
+* extension[3].valueInteger = 8
+
+Instance: example-pathway-surgery-event-care-plan
+InstanceOf: FC_PathwayEventCarePlan
+Usage: #example
+Title: "パスの病日の例(主要イベントあり)"
+Description: "パスの病日の例(手術当日。主要イベントを病日のタスクから選んだもの)"
+* status = #active
+* intent = #plan
+* identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/event-id"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1"
+* title = "手術当日"
+* category[marker].coding[0] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
+* category[marker].coding[1] = http://fhir-client.local/CodeSystem/pathway-level#event
+* subject = Reference(Patient/example-patient)
+* encounter = Reference(Encounter/example-encounter)
+* partOf = Reference(CarePlan/example-pathway-apply-care-plan)
+* period.start = "2026-04-08"
+* period.end = "2026-04-08"
+* extension[majorEvent].valueString = "人工骨頭挿入術"
+* extension[majorEventTask].valueReference = Reference(Procedure/example-pathway-surgery-task-procedure)
+* extension[2].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanEventElapsedDays"
+* extension[2].valueInteger = 1
+* extension[3].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanPathStep"
+* extension[3].valueInteger = 1
+* extension[4].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanPathStepInpatientOutpatientType"
+* extension[4].valueCode = #I
+
+Instance: example-pathway-surgery-unit-care-plan
+InstanceOf: FC_PathwayUnitCarePlan
+Usage: #example
+Title: "パスの OAT 単位の例(BOM のアウトカム)"
+Description: "パスの OAT 単位の例(BOM のアウトカム。評価前)"
+* status = #active
+* intent = #plan
+* identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/oat-unit-id"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1"
+* title = "食事摂取ができる"
+* category[marker].coding[0] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
+* category[marker].coding[1] = http://fhir-client.local/CodeSystem/pathway-level#oat-unit
+* category[1].coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathBOMOutcomeCategoryCS"
+* category[1].coding.code = #H
+* category[2].coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathBOMOutcomeSubCategoryCS"
+* category[2].coding.code = #H016
+* category[2].coding.display = "消化管"
+* category[3].coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathBOMOutcomeCodeCS"
+* category[3].coding.code = #O01680
+* category[3].coding.display = "食事摂取ができる"
+* subject = Reference(Patient/example-patient)
+* partOf[0] = Reference(CarePlan/example-pathway-apply-care-plan)
+* partOf[1] = Reference(CarePlan/example-pathway-surgery-event-care-plan)
+* extension[displayOrder].valueInteger = 1
+* extension[1].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanStatusTypeWhenOccured"
+* extension[1].valueCode = #12
+* extension[2].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanCriticalIndicator"
+* extension[2].valueCode = #N
+* extension[3].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanUnplannedKind"
+* extension[3].valueCode = #N
+
+Instance: example-pathway-task-only-assessment-care-plan
+InstanceOf: FC_PathwayAssessmentCarePlan
+Usage: #example
+Title: "パスのタスクのみの観察項目の例"
+Description: "パスのタスクのみの観察項目の例(観察項目に結んでいないタスクを包む)"
+* status = #active
+* intent = #plan
+* identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/assessment-id"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1.ZZZZZZZZZZ"
+* category[marker].coding[0] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
+* category[marker].coding[1] = http://fhir-client.local/CodeSystem/pathway-level#assessment
+* category[1].coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathAssessmentCodeEmptyCS"
+* category[1].coding.code = #ZZZZZZZZZZ
+* subject = Reference(Patient/example-patient)
+* partOf[0] = Reference(CarePlan/example-pathway-apply-care-plan)
+* partOf[1] = Reference(CarePlan/example-pathway-surgery-event-care-plan)
+* partOf[2] = Reference(CarePlan/example-pathway-surgery-unit-care-plan)
+* extension[displayOrder].valueInteger = 1
+* extension[1].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanStatusTypeWhenOccured"
+* extension[1].valueCode = #12
+
+Instance: example-pathway-surgery-task-procedure
+InstanceOf: FC_PathwayTaskProcedure
+Usage: #example
+Title: "パスのタスクの例(主要イベント)"
+Description: "パスのタスクの例(手術。病日の主要イベントに選んだもの)"
+* status = #preparation
+* identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/task-id"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1.ZZZZZZZZZZ.t1"
+* category.coding[0].system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathTaskCategoryLv1CS"
+* category.coding[0].code = #TP
+* category.coding[1].system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathTaskCategoryLv2CS"
+* category.coding[1].code = #TPOP
+* code.text = "人工骨頭挿入術"
+* subject = Reference(Patient/example-patient)
+* encounter = Reference(Encounter/example-encounter)
+* basedOn[0] = Reference(CarePlan/example-pathway-task-only-assessment-care-plan)
+* basedOn[1] = Reference(ServiceRequest/example-surgery-order-header)
+* extension[displayOrder].valueInteger = 1
+* extension[1].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathProcedureTaskPlannedDateTime"
+* extension[1].valueDate = "2026-04-08"
 
 Instance: example-pathway-event-care-plan
 InstanceOf: FC_PathwayEventCarePlan
@@ -27,7 +134,7 @@ Description: "パスの病日の例"
 * status = #active
 * intent = #plan
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/event-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2"
 * title = "術後 1 日目"
 * category[marker].coding[0] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
 * category[marker].coding[1] = http://fhir-client.local/CodeSystem/pathway-level#event
@@ -37,7 +144,7 @@ Description: "パスの病日の例"
 * period.start = "2026-04-09"
 * period.end = "2026-04-09"
 * extension[0].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanEventElapsedDays"
-* extension[0].valueInteger = 1
+* extension[0].valueInteger = 2
 * extension[1].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanPathStep"
 * extension[1].valueInteger = 1
 * extension[2].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathCarePlanPathStepInpatientOutpatientType"
@@ -51,7 +158,7 @@ Description: "パスのアウトカム目標の例(未達成で評価済み)"
 * lifecycleStatus = #completed
 * achievementStatus = http://e-path.jp/fhir/ePath/CodeSystem/EPathStateOfAchievementCS#2 "未達成（バリアンス）"
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/outcome-goal-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2.u1"
 * description.text = "疼痛がコントロールされている"
 * subject = Reference(Patient/example-patient)
 * statusDate = "2026-04-09"
@@ -65,7 +172,7 @@ Description: "パスの OAT 単位の例(重要アウトカム)"
 * status = #active
 * intent = #plan
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/oat-unit-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2.u1"
 * title = "疼痛がコントロールされている"
 * category[marker].coding[0] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
 * category[marker].coding[1] = http://fhir-client.local/CodeSystem/pathway-level#oat-unit
@@ -87,14 +194,18 @@ Instance: example-pathway-assessment-goal
 InstanceOf: FC_PathwayAssessmentGoal
 Usage: #example
 Title: "パスのアセスメント目標の例"
-Description: "パスのアセスメント目標の例"
+Description: "パスのアセスメント目標の例(数値の範囲の基準。実測値で未達成と判定済み)"
 * lifecycleStatus = #active
+* achievementStatus = http://e-path.jp/fhir/ePath/CodeSystem/EPathStateOfAchievementCS#2 "未達成（バリアンス）"
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/assessment-goal-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1.a1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2.u1.a1"
 * description.text = "NRS"
 * subject = Reference(Patient/example-patient)
-* target.measure.text = "NRS"
-* target.detailString = "3 以下"
+* statusDate = "2026-04-09"
+* target[0].measure.text = "NRS"
+* target[0].detailString = "3以下"
+* target[1].measure.text = "NRS"
+* target[1].detailRange.high.value = 3
 
 Instance: example-pathway-assessment-care-plan
 InstanceOf: FC_PathwayAssessmentCarePlan
@@ -104,7 +215,7 @@ Description: "パスのアセスメントの例"
 * status = #active
 * intent = #plan
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/assessment-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1.a1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2.u1.a1"
 * title = "NRS"
 * category[marker].coding[0] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
 * category[marker].coding[1] = http://fhir-client.local/CodeSystem/pathway-level#assessment
@@ -126,7 +237,7 @@ Title: "パスのタスクの例"
 Description: "パスのタスクの例"
 * status = #completed
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/task-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1.a1.t1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2.u1.a1.t1"
 * category.coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathTaskCategoryLv1CS"
 * category.coding.code = #EX
 * code.text = "採血"
@@ -135,6 +246,8 @@ Description: "パスのタスクの例"
 * basedOn[0] = Reference(CarePlan/example-pathway-assessment-care-plan)
 * basedOn[1] = Reference(ServiceRequest/example-lab-order-header)
 * performedDateTime = "2026-04-09T08:00:00+09:00"
+* performer.actor = Reference(Practitioner/example-nurse)
+* performer.actor.display = "看護 花子"
 * extension[displayOrder].valueInteger = 1
 * extension[1].url = "http://e-path.jp/fhir/ePath/StructureDefinition/EPathProcedureTaskPlannedDateTime"
 * extension[1].valueDate = "2026-04-09"
@@ -143,10 +256,10 @@ Instance: example-pathway-evaluation-observation
 InstanceOf: FC_PathwayEvaluationObservation
 Usage: #example
 Title: "パスのアウトカム評価の例"
-Description: "パスのアウトカム評価の例"
+Description: "パスのアウトカム評価の例(その OAT 単位の 1 回目の記録)"
 * status = #final
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/observation-evaluation-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2.u1.1"
 * category[type].coding.system = "http://fhir-client.local/CodeSystem/care-plan-type"
 * category[type].coding.code = #clinical-pathway
 * code = http://e-path.jp/fhir/ePath/CodeSystem/EPathEvaluationItemCS#judgement "評価"
@@ -155,28 +268,56 @@ Description: "パスのアウトカム評価の例"
 * basedOn = Reference(CarePlan/example-pathway-unit-care-plan)
 * effectiveDateTime = "2026-04-09T17:00:00+09:00"
 * performer = Reference(Practitioner/example-nurse)
+* performer.display = "看護 花子"
 * valueCodeableConcept = http://e-path.jp/fhir/ePath/CodeSystem/EPathStateOfAchievementCS#2 "未達成（バリアンス）"
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderDepartment].valueReference.display = "内科"
-* component[0].code = http://e-path.jp/fhir/ePath/CodeSystem/EPathEvaluationItemCS#S "S"
+* component[0].code.coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathEvaluationItemCS"
+* component[0].code.coding.code = #S
 * component[0].valueString = "痛みが強い"
+* note.text = "鎮痛薬の追加を主治医に相談"
+* note.time = "2026-04-09T17:00:00+09:00"
 
 Instance: example-pathway-result-observation
 InstanceOf: FC_PathwayResultObservation
 Usage: #example
 Title: "パスのアセスメント実測値の例"
-Description: "パスのアセスメント実測値の例"
+Description: "パスのアセスメント実測値の例(評価の 1 回目の記録と同じ記録番号)"
 * status = #final
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/observation-result-id"
-* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.1.u1.a1"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2.u1.a1.1"
 * category[type].coding.system = "http://fhir-client.local/CodeSystem/care-plan-type"
 * category[type].coding.code = #clinical-pathway
 * code.text = "NRS"
 * subject = Reference(Patient/example-patient)
 * basedOn = Reference(CarePlan/example-pathway-assessment-care-plan)
-* effectiveDateTime = "2026-04-09T16:00:00+09:00"
+* effectiveDateTime = "2026-04-09T17:00:00+09:00"
 * performer = Reference(Practitioner/example-nurse)
-* valueQuantity.value = 5
+* performer.display = "看護 花子"
+* valueString = "5"
+
+Instance: example-pathway-day-assessment-observation
+InstanceOf: FC_PathwayDayAssessmentObservation
+Usage: #example
+Title: "パスの病日の総合評価の例"
+Description: "パスの病日の総合評価の例"
+* status = #final
+* identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/observation-comp-assessment-id"
+* identifier.value = "1311234567.4c1d2e3f-5a6b-4c7d-8e9f-0a1b2c3d4e5f.2"
+* category[type].coding.system = "http://fhir-client.local/CodeSystem/care-plan-type"
+* category[type].coding.code = #clinical-pathway
+* code.coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathEvaluationItemCS"
+* code.coding.code = #comp-assessment
+* code.coding.display = "総合評価"
+* code.text = "病日 2 術後 1 日目"
+* subject = Reference(Patient/example-patient)
+* basedOn = Reference(CarePlan/example-pathway-event-care-plan)
+* effectiveDateTime = "2026-04-09T18:00:00+09:00"
+* performer = Reference(Practitioner/example-practitioner)
+* performer.display = "山田 一郎"
+* valueString = "疼痛のため離床が遅れている。鎮痛薬を追加して明日から離床を再開する。"
+* extension[orderDepartment].valueReference = Reference(Organization/example-department)
+* extension[orderDepartment].valueReference.display = "内科"
 
 Instance: example-pathway-apply-goal
 InstanceOf: FC_PathwayApplyGoal

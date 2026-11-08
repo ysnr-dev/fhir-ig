@@ -56,7 +56,9 @@
 
 | 内容 | プロファイル | code | value |
 |---|---|---|---|
-| 血液型 | [FC_BloodTypeObservation](StructureDefinition-fc-blood-type-observation.html) | LOINC 883-9(ABO)/ 10331-7(RhD) | `transfusion-abo` / `transfusion-rhd`、method = 情報源 |
+| 血液型(手入力) | [FC_BloodTypeObservation](StructureDefinition-fc-blood-type-observation.html) | LOINC 883-9(ABO)/ 10331-7(RhD) | `transfusion-abo` / `transfusion-rhd`、method = 情報源。確定した型は検体検査の結果(2 検体の一致)から読む |
+| 不規則抗体の特異性 | [FC_IrregularAntibodyObservation](StructureDefinition-fc-irregular-antibody-observation.html) | `transfusion-profile#irregular-antibody` | valueCodeableConcept.text、component = 抗体ごとに `red-cell-antigen` + valueBoolean、category = exam |
+| 造血幹細胞移植後の血液型 | [FC_TransplantBloodTypeObservation](StructureDefinition-fc-transplant-blood-type-observation.html) | `transfusion-profile#transplant-blood-type` | valueCodeableConcept.text、component = `transplant-blood-type-component`(ドナー・赤血球製剤・血漿・血小板製剤の ABO / RhD)、category = exam |
 | 妊娠・授乳 | [FC_PregnancyObservation](StructureDefinition-fc-pregnancy-observation.html) | LOINC 82810-3 / 63895-7 | SNOMED CT、component 11778-8 分娩予定日 |
 | 感染症(手入力) | [FC_InfectionObservation](StructureDefinition-fc-infection-observation.html) | `infection-type` + LOINC | `infection-result`、method = 情報源 |
 | バイタル | [FC_VitalObservation](StructureDefinition-fc-vital-observation.html) | LOINC(85354-9 血圧、8310-5 体温、8867-4 脈拍、2708-6 SpO2、9279-1 呼吸数、8302-2 身長、29463-7 体重、39156-5 BMI、3151-8 酸素流量) | Quantity(UCUM)、identifier = vital-entry、`observation-problem`、記録した診療科 `order-department`。病棟の経過表一括入力は encounter = 入院・performer = 測定者を持ち、体重だけのときは最新の身長で BMI も書く |
@@ -64,6 +66,7 @@
 | 早期警告スコア | [FC_EarlyWarningObservation](StructureDefinition-fc-early-warning-observation.html) | `early-warning-score#news2` | valueInteger = 合計、interpretation = `early-warning-band`、component = 7 項目の点数(測っていない項目は dataAbsentReason)、derivedFrom = 同じ測定の Observation。施設設定で有効なときだけ測定の transaction に同梱し、入院中で区分が下限以上なら早期警告の通知を出す |
 | 口腔診査情報 | [FC_OralExamObservation](StructureDefinition-fc-oral-exam-observation.html) | `oral-exam`(snapshot / tooth / tooth-content / mouth) | component = JDAOES の項目(`jdaoes-item`)。identifier = oral-exam-snapshot で 1 回の診査を束ね、歯は bodySite = MEDIS 標準歯式、category = exam |
 | 有害事象(CTCAE) | [FC_AdverseEventObservation](StructureDefinition-fc-adverse-event-observation.html) | text(CTCAE 用語) | valueInteger = Grade、category = 本 IG の `observation-category#adverse-event`、`treatment-context` |
+| 留置物の刺入部観察 | [FC_LineDrainSiteObservation](StructureDefinition-fc-line-drain-site-observation.html) | `line-drain-site-finding#site-check` | component = 観察項目、category = 本 IG の `observation-category#line-drain-site`、partOf = 留置の Procedure([留置物](line-drain.html)) |
 | テンプレート抽出 | [FC_ExtractedObservation](StructureDefinition-fc-extracted-observation.html) | item.code(`observation-item` など) | derivedFrom = QuestionnaireResponse |
 
 身長・体重・eGFR はプロファイル画面では読むだけで、バイタルと検体検査結果(JLAC11 分析物 C3002 クレアチニン / C3003 シスタチン C)から取ります。

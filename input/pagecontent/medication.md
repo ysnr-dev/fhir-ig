@@ -60,6 +60,10 @@
 - `substitution` = 後発品変更不可。銘柄を指定した外来処方の行だけに付きます(一般名処方と入院処方には付きません)。`allowedCodeableConcept` = JP Core の変更可否コード `MedicationSubstitutionProhibittedCategory#1`「後発品変更不可」、`reason` = `substitution-not-allowed-reason`(medical-necessity 医療上必要 / patient-request 患者希望。処方箋の「変更不可」「患者希望」の列)。変更可なら `substitution` を持ちません。
 - 持参薬の継続から作った行は `supportingInformation` が MedicationStatement を指します。
 
+#### 中止
+
+処方を中止すると、調剤 Task(`rx-dispense`)を cancelled にする transaction で、ヘッダの `status` を active → revoked、薬剤行の `status` を active → cancelled にします。中止取消では両方を active に戻します。中止した処方を編集しても、ヘッダは revoked、薬剤行は cancelled のまま書きます。注射(1 日分ごとのヘッダと薬剤行)、化学療法の日オーダー、持参薬の判断で止めた処方も同じです。
+
 ### 注射
 
 <div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
@@ -83,7 +87,7 @@
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationRequest</b> 薬剤行</td><td><a href="StructureDefinition-fc-injection-medication-request.html">FC_InjectionMedicationRequest</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;1 日分</span></td><td><code>dosageInstruction[0]</code>: injection-usage-type(点滴 / ワンショット)/ JP_MedicationDosage_Line(injection-line)/ injection-scheduled-period / insulin-scale / timing.event / route(JP route-codes)/ site(JAMI 部位)/ method(JAMI 手技)/ doseQuantity または doseRange / rateQuantity(mL/h)/ type(力価で指示した量は原薬量)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> injection</td><td><a href="StructureDefinition-fc-injection-task.html">FC_InjectionTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;1 日分</span></td><td>疑義照会の回答待ちは <code>on-hold</code></td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-inquiry</td><td><a href="StructureDefinition-fc-rx-inquiry-task.html">FC_RxInquiryTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;1 日分</span></td><td>疑義照会(処方医宛の通知)</td></tr>
-<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-verification</td><td><a href="StructureDefinition-fc-rx-verification-task.html">FC_RxVerificationTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;束ねの最初の日</span><br><span style="white-space: nowrap;"><code>groupIdentifier</code>&nbsp;=&nbsp;束ね</span></td><td>処方監査(束ねに 1 件)</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-verification</td><td><a href="StructureDefinition-fc-rx-verification-task.html">FC_RxVerificationTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;束ねの最初の日</span><br><span style="white-space: nowrap;"><code>groupIdentifier</code>&nbsp;=&nbsp;束ね</span></td><td>処方監査(束ねに 1 件。化学療法の日オーダーは日ごとに 1 件)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationDispense</b> 払出</td><td></td><td><span style="white-space: nowrap;"><code>authorizingPrescription</code>&nbsp;→&nbsp;薬剤行</span></td><td></td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">└ </span><b>Procedure</b> 実施記録</td><td><a href="StructureDefinition-fc-injection-procedure.html">FC_InjectionProcedure</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;1 日分</span></td><td><code>extension</code>: injection-verification(3点認証)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">  └ </span><b>MedicationAdministration</b></td><td><a href="StructureDefinition-fc-medication-administration.html">FC_MedicationAdministration</a></td><td><span style="white-space: nowrap;"><code>partOf</code>&nbsp;→&nbsp;実施記録、request → 薬剤行(投与時に追加した薬剤は request 無し)</span></td><td></td></tr>
@@ -134,7 +138,7 @@
 
 ### 処方監査
 
-院内の処方と注射は、確定したとき(登録・編集の transaction)に処方監査の Task `rx-verification`([FC_RxVerificationTask](StructureDefinition-fc-rx-verification-task.html))を作り、薬剤師が監査して completed にします。院外処方は保険薬局が、持参の処方は持参薬鑑別が、化学療法の日オーダーはレジメンの適用が確かめるので対象外です。
+院内の処方と注射は、確定したとき(登録・編集の transaction)に処方監査の Task `rx-verification`([FC_RxVerificationTask](StructureDefinition-fc-rx-verification-task.html))を作り、薬剤師が監査して completed にします。院外処方は保険薬局が、持参の処方は持参薬鑑別が確かめるので対象外です。化学療法の日オーダーは投与日ごとに投与量と検査値の確認が要るので、注射も束ねず日オーダー 1 件に 1 件です。
 
 - 宛先は個人ではなく職種で、`owner` を持たずに `performerType` = `practitioner-role#pharmacist` にします。通知の対応表(ベル)には載せず、「処方監査」一覧で追います。
 - 処方はオーダーごと、注射は束ね(requisition = `injection-series`)ごとに 1 件です。注射の Task は `groupIdentifier` = 束ねの uuid、`focus` = 束ねの最初の日(最初の日を消すと残りの日に付け替える)、input の 期間 = 束ねの最初と最後の日です。
@@ -160,7 +164,7 @@
 - `code` = レジメンコード(`regimen`)、`identifier` = `regimen-instance`、`instantiatesUri` = `http://fhir-client.local/regimen/{code}`、`occurrenceDateTime` = 第 1 サイクル Day 1。
 - `regimen` 拡張にサイクル日数・治療日数・予定サイクル数(任意。無ければ継続)・体表面積・身長・体重と、中止・完了の記録。体表面積・身長・体重と入外区分は直近に登録したクールの値で、クールを追加登録したときに変わっていれば同じ transaction でヘッダを書き換えます(ヘッダの PUT は Bundle の末尾)。
 - 日オーダーを移動して最初の投与日が変わると、同じ transaction でヘッダの `occurrenceDateTime` も合わせます。
-- 日オーダーを中止すると、その調剤・注射の Task が cancelled になり `statusReason.text` に中止理由を持ちます(中止取消で消える)。
+- 日オーダーを中止すると、その調剤・注射の Task が cancelled になり `statusReason.text` に中止理由を持ちます(中止取消で消える)。同じ transaction で日オーダーのヘッダを revoked、薬剤行を cancelled にします(中止取消で active)。
 - 各サイクル・各日の注射 / 処方は通常の注射 / 処方オーダーで、`requisition` = regimen-instance、`regimen-order` 拡張(regimen / cycle / day / code / name / reduction と、そのクールの体格 bsa / height / weight)を持ち、各 MedicationRequest に `regimen-dose`(drug / ratio / bsa / amount / unit / packs)が付きます。`regimen-dose` の bsa は登録したときの体表面積で、累積投与量(mg/m²)をオーダーごとの体格で積算するのに使います。内服の量を力価で計算した薬剤は処方と同じく `doseAndRate[0].type` = 原薬量です。
 - 投与日の「実施可」は日オーダー 1 件に Task `chemo-go`([FC_RegimenDecisionTask](StructureDefinition-fc-regimen-decision-task.html))1 件で、医師が検査値・体調を見て completed にし、取り消すと cancelled にします。input の オーダー版 に確認した時点の日オーダーの `meta.versionId` を残し、その後に日オーダーが移動・編集されたら確認し直しが要るものとして扱います。見合わせは Task にせず、延期は投与日の移動、取りやめは中止で記録します。
 - 化学療法の予約 Appointment は日オーダーを `basedOn` で指します。有害事象は Observation([FC_AdverseEventObservation](StructureDefinition-fc-adverse-event-observation.html))で、`basedOn` がレジメン適用を指します。

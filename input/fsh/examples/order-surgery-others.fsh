@@ -251,14 +251,19 @@ Description: "輸血オーダー ヘッダの例"
 * category[orderType] = $order-type#transfusion "輸血"
 * category[setting] = $prescription-setting#inpatient "入院"
 * code = http://fhir-client.local/CodeSystem/transfusion-test-type#crossmatch "交差適合試験"
+* code.text = "交差適合試験"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-08T12:00:00+09:00"
 * occurrenceDateTime = "2026-04-08T15:00:00+09:00"
+* reasonCode.text = "術前貧血"
+* locationReference = Reference(Location/example-ward) "東3階病棟"
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderWard].valueReference = Reference(Location/example-ward)
 * extension[abo].valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-abo#A "A"
+* extension[abo].valueCodeableConcept.text = "A型"
 * extension[rhd].valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-rhd#positive "＋"
+* extension[rhd].valueCodeableConcept.text = "RhD＋"
 * extension[consent].valueBoolean = true
 
 Instance: example-transfusion-order-item
@@ -274,9 +279,14 @@ Description: "輸血オーダー 製剤明細の例"
 * subject = Reference(Patient/example-patient)
 * authoredOn = "2026-04-08T12:00:00+09:00"
 * occurrenceDateTime = "2026-04-08T15:00:00+09:00"
-* code = http://fhir-client.local/CodeSystem/transfusion-product#RBC-LR-2 "照射赤血球液-LR 2 単位"
+* code = http://fhir-client.local/CodeSystem/transfusion-product#E0382V00 "赤血球液-LR「日赤」2単位"
+* code.text = "赤血球液-LR「日赤」2単位"
 * quantityQuantity.value = 2
-* quantityQuantity.unit = "バッグ"
+* quantityQuantity.unit = "単位"
+* extension[abo].valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-abo#A "A"
+* extension[abo].valueCodeableConcept.text = "A型"
+* extension[rhd].valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-rhd#positive "＋"
+* extension[rhd].valueCodeableConcept.text = "RhD＋"
 
 Instance: example-nutrition-guidance-order
 InstanceOf: FC_NutritionGuidanceOrder

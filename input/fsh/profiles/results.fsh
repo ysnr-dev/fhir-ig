@@ -389,6 +389,17 @@ Description: "v2-0074 の SP(組織診)/ CP(細胞診)"
 * $v2-0074#SP
 * $v2-0074#CP
 
+ValueSet: FCPathoReportStatusVS
+Id: fc-patho-report-status-vs
+Title: "病理報告の報告区分"
+Description: "registered 下書き / preliminary 中間報告 / final 最終報告 / amended 訂正報告 / appended 追加報告"
+* insert FCMeta
+* http://hl7.org/fhir/diagnostic-report-status#registered
+* http://hl7.org/fhir/diagnostic-report-status#preliminary
+* http://hl7.org/fhir/diagnostic-report-status#final
+* http://hl7.org/fhir/diagnostic-report-status#amended
+* http://hl7.org/fhir/diagnostic-report-status#appended
+
 Profile: FC_PathoDiagnosticReport
 Parent: $JP_DiagnosticReport_Common
 Id: fc-patho-diagnostic-report
@@ -396,11 +407,14 @@ Title: "病理診断レポート"
 Description: """病理診断レポート。JAHIS 病理診断レポート構造化記述規約のセクション構成に合わせ、セクションごとの Observation を result に並べる。
 
 - category = [v2-0074#SP(組織診)または #CP(細胞診), 入院・外来区分]。code = LOINC 11526-1 Pathology study(text 病理診断レポート)。
-- status: preliminary 中間報告 / final 最終報告 / amended 修正報告(確定後の編集保存)。effectiveDateTime = 報告日(検体の採取日ではない)。issued と performer は持たない。
+- status: registered 下書き(一時保存。新規か下書きのレポートだけ。臨床側には結果として見せない)/ preliminary 中間報告 / final 最終報告。確定(final / amended / appended)したレポートを直すときは amended 訂正報告か appended 追加報告を選び、final には戻さない。effectiveDateTime = 報告日(検体の採取日ではない)。issued と performer は持たない。
+- resultsInterpreter = 診断医(最大 3 名、先頭が主たる診断医。入力したときだけ)。
 - basedOn = 病理オーダーのヘッダ(オーダーに紐付けずに登録した結果では持たない)。specimen[] = 検体(臓器・検体タイプ・実採取日)。
-- result[] = 肉眼所見(LOINC 22634-0)/ 顕微鏡所見(22635-7)/ 診断(22637-3)/ 採取法・検体処理法(10157-6)の Observation。細胞診の診断は valueCodeableConcept(patho-cyto-judgement)と component 推定病変。
+- result[] = 肉眼所見(LOINC 22634-0)/ 顕微鏡所見(22635-7)/ 診断(22637-3)/ 採取法・検体処理法(10157-6)の Observation。未入力のセクションは作らない。細胞診の診断は valueCodeableConcept(patho-cyto-judgement)と component 推定病変。
 - 画像は patho-report-image(Binary は同じ transaction)、order-department。
-- 診断をテンプレート(シノプティックレポート: patho-synoptic-tnm-01 / patho-synoptic-colon-01 など)から記載したときは patho-diagnosis-response が記入内容の QuestionnaireResponse を指す。"""
+- 重要度(悪性 / 悪性疑い)は patho-report-importance、フォロー推奨は patho-follow-up(推奨と期限がそろったときだけ)。
+- 診断をテンプレート(シノプティックレポート: patho-synoptic-tnm-01 / patho-synoptic-colon-01 など)から記載したときは patho-diagnosis-response が記入内容の QuestionnaireResponse を指す。
+- 確定した報告の保存と同じ transaction で、検査結果確認(result-review)・患者説明(result-explanation)・フォロー推奨(followup-recommendation)の Task を作る・書き換える。下書きと中間報告では作らない。レポートを削除すると、未対応のこれらの Task を cancelled にする。"""
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * category 2..2
@@ -413,16 +427,22 @@ Description: """病理診断レポート。JAHIS 病理診断レポート構造�
     setting 1..1
 * category[kind] from FCPathoReportCategoryVS (required)
 * category[setting] from LabResultSettingVS (required)
+* status from FCPathoReportStatusVS (required)
 * code = $loinc#11526-1
 * effective[x] only dateTime
 * basedOn 0..1 MS
 * basedOn only Reference(FC_PathoOrderHeader)
 * specimen only Reference(FC_PathoResultSpecimen)
 * result only Reference(FC_PathoFindingObservation)
+* resultsInterpreter 0..3 MS
+* resultsInterpreter only Reference(FC_Practitioner)
+* resultsInterpreter ^short = "診断医(先頭が主たる診断医)"
 * extension contains
     OrderDepartment named orderDepartment 0..1 and
     PathoReportImage named image 0..* and
-    PathoDiagnosisResponse named diagnosisResponse 0..1
+    PathoDiagnosisResponse named diagnosisResponse 0..1 and
+    PathoReportImportance named importance 0..1 MS and
+    PathoFollowUp named followUp 0..1 MS
 
 Profile: FC_PathoResultSpecimen
 Parent: $JP_Specimen_Common
@@ -439,7 +459,7 @@ Profile: FC_PathoFindingObservation
 Parent: Observation
 Id: fc-patho-finding-observation
 Title: "病理レポートのセクション"
-Description: "肉眼所見 / 顕微鏡所見 / 診断 / 採取法・検体処理法。code = LOINC(22634-0 / 22635-7 / 22637-3 / 10157-6)。category = laboratory。valueString(細胞診の診断は valueCodeableConcept = patho-cyto-judgement、component patho-result-item#estimated-lesion = valueString)。検体が 1 件のときだけ specimen を指す。"
+Description: "肉眼所見 / 顕微鏡所見 / 診断 / 採取法・検体処理法。status はレポートと同じ(追加報告 appended のレポートでは amended)。code = LOINC(22634-0 / 22635-7 / 22637-3 / 10157-6、text = 肉眼所見 / 顕微鏡所見 / 診断 / 採取法／検体処理法)。category = laboratory。effectiveDateTime = 報告日。valueString(細胞診の診断は valueCodeableConcept = patho-cyto-judgement、component patho-result-item#estimated-lesion = valueString)。検体が 1 件のときだけ specimen を指す。"
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * category 1..1
@@ -472,7 +492,7 @@ Profile: FC_TransfusionReactionObservation
 Parent: Observation
 Id: fc-transfusion-reaction-observation
 Title: "輸血副作用"
-Description: "輸血副作用の有無。category = order-type#transfusion、code = transfusion-observation#reaction(text = 輸血副作用)、valueCodeableConcept = transfusion-reaction(none / present)、effectiveDateTime = 輸血開始時刻、partOf = 輸血実施記録。"
+Description: "輸血副作用の有無と症状。category = order-type#transfusion、code = transfusion-observation#reaction(text = 輸血副作用)、valueCodeableConcept = transfusion-reaction(none / present)+ text、partOf = 輸血実施記録。transfusion-reaction-timing = immediate(実施入力で記録。effectiveDateTime = 輸血開始時刻)/ delayed(実施後に追記した遅発性の副作用。値は present、effectiveDateTime = 発症日時)。present のときだけ、component = 症状ごとに 1 件(code = transfusion-reaction-symptom、valueBoolean = true)、note[0].text = 内容。観察して無かったときも none で記録する(Observation が無い = 未観察)。"
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * category 1..1
@@ -482,6 +502,11 @@ Description: "輸血副作用の有無。category = order-type#transfusion、cod
 * valueCodeableConcept from TransfusionReactionVS (required)
 * partOf 1..1
 * partOf only Reference(FC_TransfusionProcedure)
+* component.code.coding 1..1
+* component.code from TransfusionReactionSymptomVS (required)
+* component.value[x] only boolean
+* component.valueBoolean = true
+* extension contains TransfusionReactionTiming named timing 1..1 MS
 
 Profile: FC_AnesthesiaVitalObservation
 Parent: Observation

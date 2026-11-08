@@ -3,9 +3,10 @@
 CodeSystem: ObservationCategoryCS
 Id: observation-category
 Title: "Observation のカテゴリ(独自)"
-Description: "HL7 の observation-category に無いカテゴリ。有害事象 Observation.category に使う。system が HL7 と異なることに注意。"
+Description: "HL7 の observation-category に無いカテゴリ。有害事象と留置物の刺入部観察の Observation.category に使う。system が HL7 と異なることに注意。"
 * insert EnumCS
 * #adverse-event "有害事象"
+* #line-drain-site "刺入部観察"
 
 ValueSet: ObservationCategoryVS
 Id: observation-category-vs

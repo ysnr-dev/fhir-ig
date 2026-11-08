@@ -42,12 +42,24 @@ Context: Encounter
     id 1..1 and
     start 1..1 and
     end 0..1 and
-    reason 0..1
+    reason 0..1 and
+    returned 1..1
 * extension[id].value[x] only string
 * extension[id] ^short = "uuid"
 * extension[start].value[x] only dateTime
 * extension[end].value[x] only dateTime
+* extension[end] ^short = "帰院前は帰院予定、帰院実施後は実際に戻った日時"
 * extension[reason].value[x] only string
+* extension[returned].value[x] only boolean
+* extension[returned] ^short = "帰院実施済みか(登録時は false、帰院実施で true)"
+
+Extension: EncounterLocationPriorDepartment
+Id: encounter-location-prior-department
+Title: "移動前の診療科"
+Description: "転科・転棟の実施で診療科も変えたとき、移動先の location に残す移る前の診療科(移動前の serviceProvider)。直前の移動を取り消すときに serviceProvider を戻すのに使う。診療科を変えない移動には付けない。"
+Context: Encounter.location
+* insert FCMeta
+* value[x] only Reference(FC_Department)
 
 Extension: EncounterTransferPlan
 Id: encounter-transfer-plan
@@ -234,3 +246,11 @@ Description: "カルテ承認(note-countersign)通知 Task の note のうち、
 Context: Task.note
 * insert FCMeta
 * value[x] only boolean
+
+Extension: NotificationTeam
+Id: notification-team
+Title: "通知の元の宛先のチーム"
+Description: "チームあて(owner = CareTeam)の通知をメンバーが引き受けたとき、owner を引き受けた職員に移し、元の宛先のチーム(引き受ける前の owner の参照と display)をこの拡張に残す。チームあてに戻すと owner をこの値に戻して拡張を外す。依頼先のチームが変わったとき・通知を出し直したときも外す。"
+Context: Task
+* insert FCMeta
+* value[x] only Reference(FC_CareTeam)

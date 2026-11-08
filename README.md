@@ -85,13 +85,15 @@ Java 17 以上・jekyll・sushi がある環境では `./_build.sh` を直接実
 
 ビルドが失敗するのは SUSHI のエラーと IG Publisher の異常終了だけで、IG Publisher の QA のエラー・警告では失敗しません。
 QA に残るエラーは、処方・注射ヘッダの prr-1、jpfhir-terminology に無い MEDIS コード、
-テンプレートの questionnaire-itemControl の system、様式テンプレートの Questionnaire の url の形、院内マスタ由来コードへの narrative リンクだけです。
+テンプレートの questionnaire-itemControl の system、様式テンプレートの Questionnaire の url の形、院内マスタ由来コードへの narrative リンク、
+病理の検体個数の UCUM 注釈コード `{piece}`(用語サーバー無しの検証では未知のコードになり、それに続いて検体のプロファイルとの一致も失敗と出る)だけです。
 
 ## 書き方の規約
 
 - Extension / CodeSystem の `Id` は fhir-client が出す URL の末尾と完全に一致させる(`Id: order-department` → `http://fhir-client.local/StructureDefinition/order-department`)。
 - Profile の `Id` は `fc-<resource>-<variant>`、`Name` は `FC_<Resource>_<Variant>`。
 - コードが列挙されている CodeSystem は `content = #complete` + 日本語 display + 対の ValueSet(`<id>-vs`)。院内マスタ由来は `content = #not-present`。
+- 例の `Id` は `package/example/<resourceType>-<Id>.json` が 100 バイト未満に収まる長さにする(IG Publisher がパッケージを tar に書くときの上限で、超えると Generate Native Outputs で異常終了する。`MedicationAdministration` のような長い型名では Id を 50 字ほどに抑える)。
 - 具象プロファイルには必ず 1 件以上の例を書く(IG Publisher がプロファイルで検証するので、FSH がアプリの出力と合っているかの主な確認手段)。
 - 本文・Title・display は日本語。全アーティファクトに `language = ja` を付ける(`FCMeta` に含まれる。無いと `i18n-default-lang: ja` の展開表で「Display (ja)」列が空になる)。
 - 例はアプリの build 関数の出力をそのまま写す(`code.text`、`lastModified`、`description` のように常に出る要素を省かない。コードの値はマスタ・seed にある実際の形にする)。

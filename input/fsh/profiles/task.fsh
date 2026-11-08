@@ -95,6 +95,7 @@ Description: """オーダー(focus)の部門側の進捗。
 - intent = filler-order。code = Task 種別(task-code)。focus = ヘッダ ServiceRequest(同じ Bundle で登録するときは urn:uuid)。for = 患者。
 - priority / requester はオーダーから複製。authoredOn / lastModified を持つ。
 - executionPeriod: accepted / in-progress / on-hold で start(最初に受け付けた時刻を保つ)、completed で end が加わる。requested / cancelled では持たない。
+- 部門一覧で中止(cancelled)にするときは、同じ transaction でヘッダ ServiceRequest の status を active → revoked にする(処方・注射は薬剤行の MedicationRequest も active → cancelled)。中止取消など cancelled 以外へ動かすと active に戻す。中止したオーダーを編集しても revoked(薬剤行は cancelled)のまま書く。
 - owner は看護指示と服薬指導(担当薬剤師)以外は持たない。businessStatus / input / 拡張は持たない。"""
 * insert FCMeta
 * ^abstract = true
@@ -163,10 +164,19 @@ Profile: FC_PathoExamTask
 Parent: FC_DepartmentTask
 Id: fc-patho-exam-task
 Title: "病理検査 進捗 Task"
-Description: "completed の表示は「検査済」。"
+Description: "病理検査の進捗。requested 依頼済 / accepted 受付済 / completed 検査済 / cancelled 中止。accepted へは病理受付で進め、オーダーへの病理受付番号の付与と容器(FC_PathoContainerSpecimen)の到着の記録と同じ transaction で書く。"
 * code = $task-code#patho-exam "病理検査"
 * status from FCTaskStatusBasicVS (required)
 * focus only Reference(FC_PathoOrderHeader)
+
+Profile: FC_MicroExamTask
+Parent: FC_DepartmentTask
+Id: fc-micro-exam-task
+Title: "細菌検査 進捗 Task"
+Description: "細菌検査の進捗。requested 依頼済 / accepted 受付済 / completed 報告済 / cancelled 中止。検体到着確認で容器(FC_MicroContainerSpecimen)がすべて届くと、最後の容器の到着と同じ transaction で accepted にする(一覧の操作でも受け付けられる)。結果の保存と同じ transaction で、最終報告なら completed、中間報告なら accepted に進め、結果を消すと completed から accepted に戻す(cancelled は結果の保存では動かさない)。中間報告の段階は Task に持たず、結果の DiagnosticReport.status で表す。"
+* code = $task-code#micro-exam "細菌検査"
+* status from FCTaskStatusBasicVS (required)
+* focus only Reference(FC_MicroOrderHeader)
 
 Profile: FC_SurgeryTask
 Parent: FC_DepartmentTask
@@ -462,9 +472,10 @@ Id: fc-result-review-task
 Title: "検査結果確認 通知"
 Description: """検査結果が届いたことを依頼医に知らせる。
 
-- preliminary でない報告で作られる。ただし同じ報告の緊急異常値・重要所見の通知が未対応で残っている間は作らず、既にある未対応の検査結果確認は cancelled にする(1 つの結果に通知を 1 件にする)。
-- focus = DiagnosticReport、basedOn = オーダーのヘッダ(オーダーに紐付かない結果では無く、owner も無い)。description = 「種別名 対象日 内容」。
-- input: 種別(valueString、lab / micro / patho / rad / physio / endoscopy)、対象日(valueDate)、内容(valueString)。
+- 中間報告(preliminary)・下書き(registered)・partial でない報告で作られる。ただし同じ報告の緊急異常値・重要所見の通知が未対応で残っている間は作らず、既にある未対応の検査結果確認は cancelled にする(1 つの結果に通知を 1 件にする)。
+- priority = routine。病理レポートに重要度(patho-report-importance)があるときは stat。
+- focus = DiagnosticReport、basedOn = オーダーのヘッダ(オーダーに紐付かない結果では無く、owner も無い)。description = 「種別名 対象日 印… 内容」。
+- input: 種別(valueString、lab / micro / patho / rad / physio / endoscopy)、対象日(valueDate)、内容(valueString)、印(valueString、0..*。病理レポートの重要度の表示名「悪性」「悪性疑い」と、訂正・追加報告の「訂正報告」「追加報告」をこの順に)。
 - 確認すると結果確認の Provenance(verifier + signature)が付く。緊急異常値・重要所見の通知を確認したときも、報告が final / corrected なら同じ Provenance を書き、未対応の検査結果確認を completed にする。"""
 * code = $task-code#result-review "検査結果確認"
 * focus only Reference(DiagnosticReport)
@@ -473,13 +484,16 @@ Description: """検査結果が届いたことを依頼医に知らせる。
 * input contains
     kind 0..1 and
     targetDate 0..1 and
-    content 0..1
+    content 0..1 and
+    flag 0..*
 * input[kind].type.text = "種別"
 * input[kind].value[x] only string
 * input[targetDate].type.text = "対象日"
 * input[targetDate].value[x] only date
 * input[content].type.text = "内容"
 * input[content].value[x] only string
+* input[flag].type.text = "印"
+* input[flag].value[x] only string
 
 Profile: FC_RadCriticalFindingTask
 Parent: FC_NotificationTask
@@ -791,10 +805,10 @@ Profile: FC_FollowUpRecommendationTask
 Parent: FC_NotificationTask
 Id: fc-followup-recommendation-task
 Title: "フォロー推奨 通知"
-Description: "放射線・生理検査・内視鏡の所見レポートにフォロー推奨(rad-follow-up / physio-follow-up / endoscopy-follow-up)が書かれたとき、依頼医の台帳(検査結果フォロー)に載せる。通知のベルには出さない。レポートの保存と同じ transaction で、報告が確定(final / amended / corrected)していて推奨と期限があれば作る(取り消した Task があれば書き換えて戻す)。推奨・期限が変わると書き換えて未対応に戻し(output / note / executionPeriod を消す)、推奨を外すと未対応なら cancelled(対応済は残す)。レポートを削除すると未対応なら cancelled。priority = routine。focus = DiagnosticReport(新規は同じ transaction の urn:uuid)、basedOn = オーダー(あるときだけ)、owner = オーダーの依頼医(あるときだけ)。requester と encounter は持たない。description = 「検査日 検査内容 推奨 期限 期限日」。restriction.period.end = 期限。input: 種別(valueString、rad / physio / endoscopy)、検査日(valueDate)、検査内容 / 推奨(valueString)。対応すると completed になり、output に 対応(followup-resolution)と 対応オーダー(valueReference、オーダーを選んだときだけ)、note(メモ、無ければ「フォロー推奨に対応しました。」)が付く。対応を取り消すと requested に戻し、output / note / executionPeriod を消す。"
+Description: "放射線・生理検査・内視鏡の所見レポートと病理診断レポートにフォロー推奨(rad-follow-up / physio-follow-up / endoscopy-follow-up / patho-follow-up)が書かれたとき、依頼医の台帳(検査結果フォロー)に載せる。通知のベルには出さない。レポートの保存と同じ transaction で、報告が確定(final / amended / corrected / appended)していて推奨と期限があれば作る(取り消した Task があれば書き換えて戻す)。推奨・期限が変わると書き換えて未対応に戻し(output / note / executionPeriod を消す)、推奨を外すと未対応なら cancelled(対応済は残す)。レポートを削除すると未対応なら cancelled。priority = routine。focus = DiagnosticReport(新規は同じ transaction の urn:uuid)、basedOn = オーダー(あるときだけ)、owner = オーダーの依頼医(あるときだけ)。requester と encounter は持たない。description = 「検査日 検査内容 推奨 期限 期限日」。restriction.period.end = 期限。input: 種別(valueString、rad / physio / endoscopy / patho)、検査日(valueDate。病理は報告日)、検査内容 / 推奨(valueString。病理の検査内容は検体の表示)。対応すると completed になり、output に 対応(followup-resolution)と 対応オーダー(valueReference、オーダーを選んだときだけ)、note(メモ、無ければ「フォロー推奨に対応しました。」)が付く。対応を取り消すと requested に戻し、output / note / executionPeriod を消す。"
 * code = $task-code#followup-recommendation "フォロー推奨"
 * priority = #routine
-* focus only Reference(FC_RadDiagnosticReport or FC_PhysioDiagnosticReport or FC_EndoscopyDiagnosticReport)
+* focus only Reference(FC_RadDiagnosticReport or FC_PhysioDiagnosticReport or FC_EndoscopyDiagnosticReport or FC_PathoDiagnosticReport)
 * basedOn 0..1
 * basedOn only Reference(ServiceRequest)
 * restriction.period.end 1..1
@@ -824,13 +838,59 @@ Description: "放射線・生理検査・内視鏡の所見レポートにフォ
 * output[order].type.text = "対応オーダー"
 * output[order].value[x] only Reference(ServiceRequest)
 
+Profile: FC_ResultExplanationTask
+Parent: FC_NotificationTask
+Id: fc-result-explanation-task
+Title: "患者説明 Task"
+Description: """検査結果を患者に説明したかを追う依頼医の台帳(検査結果フォロー)。いまの対象は病理診断レポート。通知のベルには出さない。
+
+- レポートの保存と同じ transaction で、報告が確定(final / amended / appended)していれば作る。確定後に保存し直すと、説明済みでも書き換えて未対応(requested)に戻す(output / note / executionPeriod を消す)。レポートを削除すると未対応なら cancelled。
+- priority = routine。重要度(patho-report-importance)があれば urgent。focus = DiagnosticReport(新規は同じ transaction の urn:uuid)、basedOn = オーダー(あるときだけ)、owner = オーダーの依頼医(あるときだけ)。requester は持たない。
+- description = 「種別名 対象日 重要度 報告区分 内容」(重要度・報告区分は無ければ省く)。
+- input: 種別(valueString、patho)、対象日(valueDate、報告日)、内容(valueString、検体の表示)、重要度(valueString、重要度の表示名。あるときだけ)、報告区分(valueString、「訂正報告」「追加報告」。確定後に直した報告だけ)。
+- 説明を記録すると completed になり、output に 対応(result-explanation-resolution)と 説明日(valueDate、説明不要以外で日付を入れたとき)、note(メモ、無ければ「患者への説明を記録しました。」)が付く。記録を取り消すと requested に戻し、output / note / executionPeriod を消す。"""
+* code = $task-code#result-explanation "患者説明"
+* priority from FCPriorityRoutineUrgentVS (required)
+* focus only Reference(FC_PathoDiagnosticReport)
+* basedOn 0..1
+* basedOn only Reference(ServiceRequest)
+* requester 0..0
+* insert TaskInputSlicing
+* input contains
+    kind 1..1 and
+    targetDate 1..1 and
+    content 1..1 and
+    importance 0..1 and
+    reportStatus 0..1
+* input[kind].type.text = "種別"
+* input[kind].value[x] only string
+* input[targetDate].type.text = "対象日"
+* input[targetDate].value[x] only date
+* input[content].type.text = "内容"
+* input[content].value[x] only string
+* input[importance].type.text = "重要度"
+* input[importance].value[x] only string
+* input[reportStatus].type.text = "報告区分"
+* input[reportStatus].value[x] only string
+* output ^slicing.discriminator[0].type = #value
+* output ^slicing.discriminator[0].path = "type.text"
+* output ^slicing.rules = #open
+* output contains
+    resolution 0..1 and
+    explainedOn 0..1
+* output[resolution].type.text = "対応"
+* output[resolution].value[x] only CodeableConcept
+* output[resolution].valueCodeableConcept from ResultExplanationResolutionVS (required)
+* output[explainedOn].type.text = "説明日"
+* output[explainedOn].value[x] only date
+
 Profile: FC_RxVerificationTask
 Parent: FC_NotificationTask
 Id: fc-rx-verification-task
 Title: "処方監査 Task"
-Description: """院内の処方と注射を確定したとき(登録・編集の transaction)に作り、薬剤師が監査して completed にする。院外処方・持参の処方(prescription-category#brought)・化学療法の日オーダーは対象外。宛先は個人ではなく職種で、owner を持たずに performerType = practitioner-role#pharmacist「薬剤師」にし、通知の対応表には載せず「処方監査」一覧で追う。
+Description: """院内の処方と注射を確定したとき(登録・編集の transaction)に作り、薬剤師が監査して completed にする。院外処方・持参の処方(prescription-category#brought)は対象外。宛先は個人ではなく職種で、owner を持たずに performerType = practitioner-role#pharmacist「薬剤師」にし、通知の対応表には載せず「処方監査」一覧で追う。
 
-- 処方はオーダー 1 件に 1 件。注射は束ね(requisition = injection-series)に 1 件で、groupIdentifier = 束ねの uuid(injection-series)、focus と basedOn = 束ねの最初の日。最初の日を消すと残りの日に付け替える。
+- 処方はオーダー 1 件に 1 件。注射は束ね(requisition = injection-series)に 1 件で、groupIdentifier = 束ねの uuid(injection-series)、focus と basedOn = 束ねの最初の日。最初の日を消すと残りの日に付け替える。化学療法の日オーダーは処方・注射とも日オーダー 1 件に 1 件(束ねず、groupIdentifier を持たない)。
 - priority = オーダーの priority(無ければ routine)。requester = オーダーの requester。description = 「処方(入外区分・区分) 薬剤名 ほか n 剤」。
 - input: 種別(valueCode = prescription / injection)、処方日(valueDate。注射の束ねは期間の最初の日)、入外区分 / 区分(valueString。区分は外来の注射のように入外区分と同じ表示なら無し)、薬剤(valueString、薬剤ごと)、期間(valuePeriod、連日の注射で 2 日以上のときだけ)、診療科(valueReference = 診療科 Organization)。
 - 監査済にすると completed、owner = 監査した薬剤師、note = 「監査しました。」。output: 監査結果(rx-verification-result)、介入ありのときだけ 介入種別(pharmacist-intervention-type、種別ごと)/ 介入内容(valueString)/ 処方医の対応(rx-intervention-outcome)。

@@ -75,12 +75,40 @@ Title: "輸血オーダー 製剤番号"
 Description: "輸血オーダー 製剤番号"
 * insert FCNamingSystem(TransfusionOrderItemNumber, http://fhir-client.local/IdSystem/transfusion-order-item-number)
 
+Instance: ns-blood-product-number
+InstanceOf: NamingSystem
+Usage: #definition
+Title: "輸血の製剤番号"
+Description: "輸血の出庫したバッグと採血した自己血の MedicationDispense.identifier の system。値は製剤番号(献血番号)。自己血の既定は「A-{患者番号}-{採血日 YYYYMMDD}-{回数}」。"
+* insert FCNamingSystem(BloodProductNumber, http://fhir-client.local/IdSystem/blood-product-number)
+
 Instance: ns-lab-label-number
 InstanceOf: NamingSystem
 Usage: #definition
 Title: "検体ラベル番号"
 Description: "検体ラベルの Specimen.accessionIdentifier の system。値は上流サーバーが採番する 11 桁(10 桁連番 + M10W3 チェックディジット)。"
 * insert FCNamingSystem(LabLabelNumber, http://fhir-client.local/IdSystem/lab-label-number)
+
+Instance: ns-patho-container
+InstanceOf: NamingSystem
+Usage: #definition
+Title: "病理検体の容器"
+Description: "病理検体の容器の台帳 Specimen.identifier の system。値は「検体明細 ServiceRequest の id:明細内の容器の順番(1 始まり)」。"
+* insert FCNamingSystem(PathoContainer, http://fhir-client.local/IdSystem/patho-container)
+
+Instance: ns-micro-container
+InstanceOf: NamingSystem
+Usage: #definition
+Title: "細菌検査の容器"
+Description: "細菌検査の容器の台帳 Specimen.identifier の system。値は検体の容器なら検体グループ明細 ServiceRequest の id、検体と別の容器で出す検査項目(血液培養のボトル)ならその検査項目明細の id。"
+* insert FCNamingSystem(MicroContainer, http://fhir-client.local/IdSystem/micro-container)
+
+Instance: ns-patho-accession-number
+InstanceOf: NamingSystem
+Usage: #definition
+Title: "病理受付番号"
+Description: "病理検査オーダーのヘッダ ServiceRequest.identifier の system。病理受付で上流サーバーの ServiceRequest/$next-identifier が払い出す連番(番号に意味は持たせない)。"
+* insert FCNamingSystem(PathoAccessionNumber, http://fhir-client.local/IdSystem/patho-accession-number)
 
 // ---- 束ねる識別子(Identifier) ----
 

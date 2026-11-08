@@ -11,7 +11,7 @@ Description: "血液型(ABO)の例"
 * subject = Reference(Patient/example-patient)
 * effectiveDateTime = "2026-04-01"
 * valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-abo#A "A"
-* method = http://fhir-client.local/CodeSystem/blood-type-source#tested "検査確定"
+* method = http://fhir-client.local/CodeSystem/blood-type-source#reported "本人・家族の申告"
 
 Instance: example-pregnancy-observation
 InstanceOf: FC_PregnancyObservation

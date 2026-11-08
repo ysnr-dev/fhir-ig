@@ -134,3 +134,17 @@ Id: pathology-synoptic-vs
 Title: "病理診断のシノプティックレポートの項目 ValueSet"
 Description: "病理診断のシノプティックレポートの項目 ValueSet。"
 * insert AllOf(PathologySynopticCS)
+
+CodeSystem: PathoReportImportanceCS
+Id: patho-report-importance
+Title: "病理レポートの重要度"
+Description: "patho-report-importance 拡張の valueCoding。"
+* insert EnumCS
+* #suspicious "悪性疑い"
+* #malignant "悪性"
+
+ValueSet: PathoReportImportanceVS
+Id: patho-report-importance-vs
+Title: "病理レポートの重要度 ValueSet"
+Description: "病理レポートの重要度 ValueSet。"
+* insert AllOf(PathoReportImportanceCS)

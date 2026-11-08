@@ -138,6 +138,30 @@ Context: CarePlan
 * insert FCMeta
 * value[x] only string
 
+Extension: PathwayVersion
+Id: pathway-version
+Title: "適用したパスの版"
+Description: "パス適用(根)の CarePlan に付ける、適用した施設パスの版(X または X.Y)。パスのコードは instantiatesUri が持つ。版を持たないパスでは付かない。"
+Context: CarePlan
+* insert FCMeta
+* value[x] only string
+
+Extension: PathwayMajorEvent
+Id: pathway-major-event
+Title: "病日の主要イベント"
+Description: "病日 CarePlan に付ける、その日の主要イベント(手術・内視鏡治療など)の名前。主要イベントを病日のタスクから選んだときは pathway-major-event-task も付く。"
+Context: CarePlan
+* insert FCMeta
+* value[x] only string
+
+Extension: PathwayMajorEventTask
+Id: pathway-major-event-task
+Title: "主要イベントのタスク"
+Description: "病日 CarePlan に付ける、主要イベントに選んだその日のタスク(Procedure)。実施の日時は、そのタスクの basedOn が指すオーダーの実施記録から読む。"
+Context: CarePlan
+* insert FCMeta
+* value[x] only Reference(FC_PathwayTaskProcedure)
+
 Extension: PathwayEvaluationTemplate
 Id: pathway-evaluation-template
 Title: "評価のテンプレート記入"

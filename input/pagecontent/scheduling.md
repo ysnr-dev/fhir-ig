@@ -12,7 +12,8 @@
 - `appointmentType` = v2-0276(ROUTINE 通常 / CHECKUP 健診 / FOLLOWUP 再診 / WALKIN 当日受付 / EMERGENCY 救急)。
 - `participant[0]` は必ず Patient、続いて Practitioner / Location。すべて `required = required`、`status = accepted`。
 - `serviceType` / `specialty` は Schedule から複製(当日受付では選んだ診療科。SS-MIX2 コードを持たない院内独自の科は `specialty.text` だけ)。`description` = 予約枠の名前。`slot` = 使った予約枠(同じ transaction で busy にする)。`reasonReference` = Condition。
-- `basedOn` = オーダーのヘッダ ServiceRequest。放射線・生理検査・内視鏡・処置はオーダーの transaction に Appointment と Slot を含め、リハビリ・栄養指導・化学療法は別 transaction で予約します。
+- `basedOn` = オーダーのヘッダ ServiceRequest。放射線・生理検査・内視鏡・処置はオーダーの transaction に Appointment と Slot を含め、リハビリ・栄養指導・化学療法は別 transaction で予約します。輸血オーダーの自己血の採血予定は予約枠を持たない Appointment(`serviceType` = autologous、[FC_AutologousCollectionAppointment](StructureDefinition-fc-autologous-collection-appointment.html))で、輸血オーダーの transaction に含めます。
+- オーダーが終わると、そのオーダーの予約を同じ transaction で取り消します(Appointment を cancelled、Slot を free)。放射線・生理検査・内視鏡・処置は中止で有効な予約すべて、リハビリ・栄養指導は中止で今日以降、終了で終了日の翌日以降、退院での打ち切りで退院日の翌日以降に始まる予約です(過ぎた予約は来院の記録として残す)。中止取消・終了取消では予約を戻しません。
 - `appointment-checked-in-at` = 実際の受付日時(checked-in 以外の status に変えると外れる)。
 - `appointment-visit-kind` = 受付で指定した初再診(first 初診 / revisit 再診)。未指定は判定をレセプトコンピュータに任せる意味で、拡張ごと持ちません。
 - レセプトコンピュータからの受付取込(backend)は `identifier.system` = `integrations/receipt-computer/reception` で条件付き PUT し、WALKIN + checked-in の形で作り、`reception-coverage-set` 拡張(保険組合せキー)を付けます。

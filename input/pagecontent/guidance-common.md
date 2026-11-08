@@ -53,9 +53,11 @@ fhir-client は FHIR R4 の JSON をフロントエンドで組み立て、backe
 オーダーの部門側の進捗は **Task** で持ちます([通知 Task と Provenance](notifications.html))。
 
 - `intent = filler-order`、`code` = Task 種別(`task-code`)、`focus` = ヘッダ ServiceRequest、`for` = 患者。
-- Task が存在しない = requested。最初の状態変更で作られます(看護指示だけ登録時に作る)。
+- Task が存在しない = requested。最初の状態変更で作られます(看護指示とチーム依頼は登録時に作る)。
 - `executionPeriod`: accepted / in-progress / on-hold で start、completed で end。
-- 細菌検査と食事は Task を持たず、`ServiceRequest.status` で進捗を読みます。
+- 部門一覧の「中止」は、Task を cancelled にする transaction で、ヘッダ ServiceRequest の `status` を active → revoked にします(処方・注射は薬剤行の MedicationRequest も active → cancelled)。中止取消で active に戻します。中止したオーダーを編集しても revoked のまま書きます。レセプトコンピュータ送信と SS-MIX2 出力は Task ではなくこの `status` で中止を判定します。
+- 予約を持つ検査(放射線・生理・内視鏡・処置)の中止では、有効な予約(Appointment)を cancelled にして予約枠(Slot)を free に戻すエントリを同じ transaction に含めます。中止取消では予約を戻しません。
+- 食事は Task を持たず、`ServiceRequest.status` で進捗を読みます。
 
 ### 実施記録(Procedure ハブ)
 

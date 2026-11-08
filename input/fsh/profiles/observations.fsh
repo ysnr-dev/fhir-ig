@@ -4,7 +4,7 @@ Profile: FC_BloodTypeObservation
 Parent: Observation
 Id: fc-blood-type-observation
 Title: "血液型"
-Description: "ABO と RhD で 1 件ずつ。status = final、category = laboratory。code = LOINC 883-9(ABO)/ 10331-7(RhD)。valueCodeableConcept = transfusion-abo / transfusion-rhd。method = 情報源(blood-type-source)。effectiveDateTime、note。"
+Description: "患者プロファイルで手入力する血液型(本人・家族の申告 / 他院からの情報)。ABO と RhD で 1 件ずつ。status = final、category = laboratory。code = LOINC 883-9(ABO)/ 10331-7(RhD)。valueCodeableConcept = transfusion-abo / transfusion-rhd(A / B / O / AB、positive / negative)。method = 情報源(blood-type-source)。effectiveDateTime = 確認日、note。輸血に使う確定した型はこれではなく、検体検査の結果(JLAC11 分析物 K1001 ABO / K1006 RhD)で異なる日に採った 2 検体の型が一致したものとする。"
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * status = #final
@@ -65,6 +65,7 @@ Description: """バイタル。1 回の測定で入力した項目を identifier
 - observation-problem = 対象のプロブレム。order-department = 記録した診療科(編集では元の値を引き継ぐ)。
 - 測定の Observation は fullUrl(urn:uuid)付きで POST する(NEWS2 の derivedFrom が同じ transaction の測定を指す)。
 - 入院患者一覧の経過表一括入力は、患者ごとに 1 回の測定として書き、encounter = 入院、performer = 測定者(ログイン中の医療従事者)を持つ(プロブレム・診療科は持たない)。体重だけを入れたときは、その患者の最新の身長で BMI も書く(身長の Observation は同じ測定に無い)。
+- 輸血の実施入力で記録した観察は、partOf = 輸血実施記録、transfusion-observation-point = 観察時点(投与前・5 分後・15 分後・終了時)、performer = 実施者を持つ(プロブレム・診療科は持たない)。
 - アプリは meta.profile を付けないが、上流サーバーは読み出し時に JP_Observation_Common を付ける(category の system は HL7 observation-category)。"""
 * insert FCMeta
 * subject only Reference(FC_Patient)
@@ -81,9 +82,12 @@ Description: """バイタル。1 回の測定で入力した項目を identifier
 * encounter only Reference(FC_InpatientEncounter)
 * performer 0..1 MS
 * performer only Reference(FC_Practitioner)
+* partOf 0..1
+* partOf only Reference(FC_TransfusionProcedure)
 * extension contains
     ObservationProblem named problem 0..1 and
-    OrderDepartment named orderDepartment 0..1
+    OrderDepartment named orderDepartment 0..1 and
+    TransfusionObservationPoint named transfusionPoint 0..1
 
 Profile: FC_JcsObservation
 Parent: Observation
@@ -119,9 +123,12 @@ Description: """バイタル測定で入力した意識レベル(JCS)。同じ�
 * encounter only Reference(FC_InpatientEncounter)
 * performer 0..1 MS
 * performer only Reference(FC_Practitioner)
+* partOf 0..1
+* partOf only Reference(FC_TransfusionProcedure)
 * extension contains
     ObservationProblem named problem 0..1 and
-    OrderDepartment named orderDepartment 0..1
+    OrderDepartment named orderDepartment 0..1 and
+    TransfusionObservationPoint named transfusionPoint 0..1
 
 Profile: FC_EarlyWarningObservation
 Parent: Observation

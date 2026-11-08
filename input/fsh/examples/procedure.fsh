@@ -211,30 +211,40 @@ Description: "輸血 実施記録の例"
 * basedOn = Reference(ServiceRequest/example-transfusion-order-header)
 * performedPeriod.start = "2026-04-08T15:00:00+09:00"
 * performedPeriod.end = "2026-04-08T17:00:00+09:00"
-* performer.actor = Reference(Practitioner/example-practitioner)
+* performer[0].function = http://fhir-client.local/CodeSystem/transfusion-performer#performer "実施者"
+* performer[0].actor = Reference(Practitioner/example-practitioner) "山田 一郎"
+* performer[1].function = http://fhir-client.local/CodeSystem/transfusion-performer#verifier "確認者"
+* performer[1].actor = Reference(Practitioner/example-nurse) "看護 花子"
+* extension[verification].extension[status].valueCode = #verified
+* extension[verification].extension[patient].valueCode = #matched
+* extension[verification].extension[bag][0].valueString = "A999926123456"
+* extension[verification].extension[at].valueDateTime = "2026-04-08T14:58:00+09:00"
 
 Instance: example-transfusion-medication-administration
-InstanceOf: FC_MedicationAdministration
+InstanceOf: FC_TransfusionMedicationAdministration
 Usage: #example
-Title: "輸血製剤の投与の例"
-Description: "輸血製剤の投与の例"
+Title: "輸血 バッグの投与の例"
+Description: "輸血 バッグの投与の例"
 * status = #completed
 * subject = Reference(Patient/example-patient)
 * partOf = Reference(Procedure/example-transfusion-procedure)
-* medicationCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-product#RBC-LR-2 "照射赤血球液-LR 2 単位"
-* medicationCodeableConcept.text = "照射赤血球液-LR 2 単位"
+* medicationCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-product#E0382V00 "赤血球液-LR「日赤」2単位"
+* medicationCodeableConcept.text = "赤血球液-LR「日赤」2単位"
 * effectivePeriod.start = "2026-04-08T15:00:00+09:00"
-* effectivePeriod.end = "2026-04-08T16:00:00+09:00"
+* effectivePeriod.end = "2026-04-08T17:00:00+09:00"
 * dosage.dose.value = 2
 * dosage.dose.unit = "単位"
-* extension[0].url = "http://fhir-client.local/StructureDefinition/transfusion-lot-number"
-* extension[0].valueString = "26040800123"
+* extension[transfusionLotNumber].valueString = "A999926123456"
+* extension[abo].valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-abo#A "A"
+* extension[abo].valueCodeableConcept.text = "A型"
+* extension[rhd].valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-rhd#positive "＋"
+* extension[rhd].valueCodeableConcept.text = "RhD＋"
 
 Instance: example-transfusion-reaction-observation
 InstanceOf: FC_TransfusionReactionObservation
 Usage: #example
-Title: "輸血副作用の例"
-Description: "輸血副作用の例"
+Title: "輸血副作用の例(即時・なし)"
+Description: "輸血副作用の例(即時・なし)"
 * status = #final
 * category = $order-type#transfusion "輸血"
 * code = http://fhir-client.local/CodeSystem/transfusion-observation#reaction "輸血副作用"
@@ -244,6 +254,7 @@ Description: "輸血副作用の例"
 * effectiveDateTime = "2026-04-08T15:00:00+09:00"
 * valueCodeableConcept = http://fhir-client.local/CodeSystem/transfusion-reaction#none "なし"
 * valueCodeableConcept.text = "なし"
+* extension[timing].valueCode = #immediate
 
 Instance: example-nursing-action-procedure
 InstanceOf: FC_NursingActionProcedure

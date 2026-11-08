@@ -24,7 +24,7 @@
 - `questionnaire` = テンプレートの canonical(`url|version`)。`status`: in-progress / completed / amended。
 - `author` は contained Practitioner(`#practitioner`、name.text = 記入者名のみ)。
 - `identifier.value` = `{施設番号}^{患者ID}^{uuid}`(system 無し)。
-- `basedOn` = 関連するオーダー(放射線治療の週次診察、特定抗菌薬の届出書など)。
+- `basedOn` = 関連するオーダー(放射線治療の週次診察、特定抗菌薬の届出書など)。麻酔科術前診察(施設設定のテンプレート。既定は `http://fhir-client.local/Questionnaire/sur-anes-preop-01`)は手術オーダーのヘッダ ServiceRequest を指し、手術オーダー 1 件につき回答 1 件です。読む側はテンプレートの url ではなく `basedOn` で術前診察の回答を決め、要点は linkId(`anes_asa` ASA-PS / `anes_asa-e` 緊急 / `anes_nyha` / `anes_mallampati` / `anes_difficult-airway` 予測困難気道、グループ `grp-room` 手術室への指示 / `grp-ward` 病棟への指示)で読みます([手術](order-surgery.html))。
 - `partOf` = この回答が一部をなす記録。NCD の症例登録(`http://fhir-client.local/Questionnaire/ncd-case-01`)は手術の実施記録(ハブ Procedure)を指し、手術 1 件につき回答 1 件です。更新では保存済みの値を引き継ぎます。
 - 院内がん登録(`http://fhir-client.local/Questionnaire/hbcr-01`)と感染症の発生届(`http://fhir-client.local/Questionnaire/idsc-notify-01`)は病名 1 件につき回答 1 件で、`questionnaire-response-problem` がその病名(Condition)を指します。対象を持たない回答は、その患者の病名のうち開始日が最も古いものに当てて数えます。
 - 栄養スクリーニング・栄養管理計画書・褥瘡対策計画書(nutrition-screening-01 / nutrition-plan-01 / pressure-ulcer-plan-01)は、入院診療計画書と同じく入院中の書類として期限を追います(施設設定でテンプレートと日数を決める。`encounter` を持つ回答はその入院、持たない回答は記入日が入院日の 7 日前〜退院日に入るものをその入院の回答として数える)。
@@ -46,5 +46,5 @@ QR は診療記録のセクション、オーダーの拡張、読影レポー�
 ### 例
 
 - [テンプレート](Questionnaire-social-01.html) / [様式テンプレート](Questionnaire-example-document-form-questionnaire.html)
-- [記入](QuestionnaireResponse-example-questionnaire-response.html) / [看護プロファイルの記入](QuestionnaireResponse-example-nursing-profile-response.html) / [Web 問診の取り込み](QuestionnaireResponse-example-intake-questionnaire-response.html) / [様式文書の回答](QuestionnaireResponse-example-document-form-response.html)
+- [記入](QuestionnaireResponse-example-questionnaire-response.html) / [看護プロファイルの記入](QuestionnaireResponse-example-nursing-profile-response.html) / [Web 問診の取り込み](QuestionnaireResponse-example-intake-questionnaire-response.html) / [様式文書の回答](QuestionnaireResponse-example-document-form-response.html) / [麻酔科術前診察の記入](QuestionnaireResponse-example-anes-preop-response.html)
 - [抽出した Observation](Observation-example-extracted-observation.html)

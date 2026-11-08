@@ -282,7 +282,8 @@ Description: "病理診断レポートの例"
 * subject = Reference(Patient/example-patient)
 * effectiveDateTime = "2026-04-10"
 * basedOn = Reference(ServiceRequest/example-patho-order-header)
-* specimen = Reference(Specimen/example-patho-result-specimen)
-* result = Reference(Observation/example-patho-finding-observation)
+* specimen = Reference(Specimen/example-patho-result-specimen) "胃（生検）"
+* result = Reference(Observation/example-patho-finding-observation) "診断"
+* resultsInterpreter = Reference(Practitioner/example-practitioner) "山田 一郎"
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[diagnosisResponse].valueReference = Reference(QuestionnaireResponse/example-questionnaire-response)

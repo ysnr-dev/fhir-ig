@@ -219,11 +219,18 @@ Profile: FC_TransfusionProcedure
 Parent: FC_ProcedureHub
 Id: fc-transfusion-procedure
 Title: "輸血 実施記録"
-Description: "輸血の実施(ハブ)。code.text = 輸血、performedPeriod。バッグごとの投与は MedicationAdministration(medication = transfusion-product + text、effectivePeriod、dosage.dose = 単位数(unit は製剤の単位名)、transfusion-lot-number)、輸血副作用は Observation(transfusion-observation#reaction)。"
+Description: """輸血の実施(ハブ)。オーダー単位で 1 件。実施と同じ transaction で輸血 Task を completed にし、実施取消では子のリソースごと削除する。
+
+- code.text = 輸血、performedPeriod = 輸血全体の開始・終了(end は入力したときだけ)。
+- performer: function = transfusion-performer(performer 実施者 / verifier 確認者)、actor = Practitioner。
+- transfusion-verification = 投与時の照合の結果(施設設定で照合を出すときだけ)。note[0].text = 実施コメント。
+- バッグごとの投与は FC_TransfusionMedicationAdministration、副作用は FC_TransfusionReactionObservation、投与前・5 分後・15 分後・終了時のバイタルは FC_VitalObservation(partOf = このハブ、transfusion-observation-point)。"""
 * category.coding[orderType] = $order-type#transfusion "輸血"
 * status = #completed
 * basedOn only Reference(FC_TransfusionOrderHeader)
 * performed[x] only Period
+* performer.function from TransfusionPerformerVS (required)
+* extension contains TransfusionVerification named verification 0..1 MS
 
 Profile: FC_OralAdministrationProcedure
 Parent: FC_ProcedureHub
@@ -291,7 +298,7 @@ Profile: FC_PathwayTaskProcedure
 Parent: Procedure
 Id: fc-pathway-task-procedure
 Title: "パスのタスク"
-Description: "クリニカルパスのタスク(ePath の Procedure)。status: preparation(予定)/ completed。category = ePath の EPathTaskCategoryLv1CS と(あれば)EPathTaskCategoryLv2CS の coding を 1 つの CodeableConcept に持つ(display 無し)。code = タスクコード(EPathLocalTaskCodeCS。あれば)+ text = タスク名。basedOn = アセスメントの CarePlan と、タスクから出したオーダーのヘッダ ServiceRequest。identifier = ePath task-id(値はアセスメントの値に連結)。拡張は ePath の EPathProcedureTaskPlannedDateTime(valueDate)と pathway-display-order。"
+Description: "クリニカルパスのタスク(ePath の Procedure)。status: preparation(予定)/ completed。category = ePath の EPathTaskCategoryLv1CS と(あれば)EPathTaskCategoryLv2CS の coding を 1 つの CodeableConcept に持つ(display 無し)。code = タスクコード(EPathLocalTaskCodeCS。あれば)+ text = タスク名。basedOn = アセスメントの CarePlan と、タスクから出したオーダーのヘッダ ServiceRequest。identifier = ePath task-id(値はアセスメントの値に連結)。拡張は ePath の EPathProcedureTaskPlannedDateTime(valueDate)と pathway-display-order。実施を記録すると completed + performedDateTime + performer になる。観察項目に結んでいないタスクは「タスクのみの観察項目」(EPathAssessmentCodeEmptyCS#ZZZZZZZZZZ)のアセスメントを指す。病日の主要イベントに選んだタスクは、病日 CarePlan の pathway-major-event-task から指される。"
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * status from http://hl7.org/fhir/ValueSet/event-status (required)

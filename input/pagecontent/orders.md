@@ -3,7 +3,7 @@
 | 種別(order-type) | 構造 | ヘッダ / 単一 | 明細 | Task | 実施記録 | ページ |
 |---|---|---|---|---|---|---|
 | lab 検体検査 | ヘッダ + 明細(パネル → 子項目) | [FC_LabOrderHeader](StructureDefinition-fc-lab-order-header.html) | [FC_LabOrderItem](StructureDefinition-fc-lab-order-item.html)(contained Specimen) | lab-exam | 報告(DiagnosticReport) | [検体検査](order-lab.html) |
-| micro 細菌検査 | ヘッダ + 検体グループ + 検査項目 | [FC_MicroOrderHeader](StructureDefinition-fc-micro-order-header.html) | [FC_MicroOrderSpecimenGroup](StructureDefinition-fc-micro-order-specimen-group.html) / [FC_MicroOrderItem](StructureDefinition-fc-micro-order-item.html) | 無し | 報告 | [細菌検査](order-micro.html) |
+| micro 細菌検査 | ヘッダ + 検体グループ + 検査項目 | [FC_MicroOrderHeader](StructureDefinition-fc-micro-order-header.html) | [FC_MicroOrderSpecimenGroup](StructureDefinition-fc-micro-order-specimen-group.html) / [FC_MicroOrderItem](StructureDefinition-fc-micro-order-item.html) | micro-exam | 報告 | [細菌検査](order-micro.html) |
 | rad 放射線検査 | ヘッダ + 明細(セット → 子) | [FC_RadOrderHeader](StructureDefinition-fc-rad-order-header.html) | [FC_RadOrderItem](StructureDefinition-fc-rad-order-item.html) | rad-exam | Procedure ハブ + 読影レポート | [放射線検査](order-rad.html) |
 | radiotherapy 放射線治療 | 単一 | [FC_RadiotherapyOrder](StructureDefinition-fc-radiotherapy-order.html) | 無し(拡張でフェーズ) | radiotherapy | 照射 Procedure / コース要約 | [放射線治療](order-radiotherapy.html) |
 | endoscopy 内視鏡 | ヘッダ + 明細 | [FC_EndoscopyOrderHeader](StructureDefinition-fc-endoscopy-order-header.html) | [FC_EndoscopyOrderItem](StructureDefinition-fc-endoscopy-order-item.html) | endoscopy-exam | Procedure ハブ + 所見レポート | [内視鏡・生理検査](order-endoscopy-physio.html) |
@@ -16,7 +16,7 @@
 | team-request チーム依頼 | 単一 | [FC_TeamRequestOrder](StructureDefinition-fc-team-request-order.html) | 無し | team-request | 回診記録 Composition | [チーム医療・褥瘡](care-team.html) |
 | nursing 看護指示 | 指示行ごとに単一 | [FC_NursingOrder](StructureDefinition-fc-nursing-order.html) | 無し | nursing | 看護観察 Observation / 看護行為 Procedure | [看護指示](order-nursing.html) |
 | meal 食事 | 単一 | [FC_MealOrder](StructureDefinition-fc-meal-order.html) | 無し | 無し | 摂取量 Observation | [食事](order-meal.html) |
-| transfusion 輸血 | ヘッダ + 製剤明細 | [FC_TransfusionOrderHeader](StructureDefinition-fc-transfusion-order-header.html) | [FC_TransfusionOrderItem](StructureDefinition-fc-transfusion-order-item.html) | transfusion | Procedure ハブ | [輸血](order-transfusion.html) |
+| transfusion 輸血 | ヘッダ + 製剤明細 | [FC_TransfusionOrderHeader](StructureDefinition-fc-transfusion-order-header.html) | [FC_TransfusionOrderItem](StructureDefinition-fc-transfusion-order-item.html) | transfusion | 出庫記録 + Procedure ハブ(自己血は採血記録・採血予定) | [輸血](order-transfusion.html) |
 | nutrition-guidance 栄養指導 | 単一 | [FC_NutritionGuidanceOrder](StructureDefinition-fc-nutrition-guidance-order.html) | 無し | nutrition-guidance | 回ごとの Procedure | [栄養指導](order-nutrition-guidance.html) |
 | medication-guidance 服薬指導 | 単一 | [FC_MedicationGuidanceOrder](StructureDefinition-fc-medication-guidance-order.html) | 無し | medication-guidance | 回ごとの Procedure | [服薬指導](order-medication-guidance.html) |
 | medical-management 指導・管理料 | 単一(登録時に completed) | [FC_MedicalManagementOrder](StructureDefinition-fc-medical-management-order.html) | 無し | 無し | 項目ごとの Procedure(加算は子) | [指導・管理料](order-medical-management.html) |

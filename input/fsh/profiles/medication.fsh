@@ -27,6 +27,7 @@ Description: """処方のヘッダ ServiceRequest。
 - orderDetail は薬剤行ごとに 1 件(text = \"RP{n}-{m}\"、prescription-medication-request 拡張で MedicationRequest を指す)。
 - encounter は入院処方のみ。
 - 薬剤行の MedicationRequest は basedOn でこのヘッダを指す。削除は `MedicationRequest?based-on=ServiceRequest/{id}` の条件付き削除。
+- 中止(調剤 Task を cancelled)と同じ transaction で、ヘッダを revoked、薬剤行を cancelled にする。中止取消で両方 active に戻す。注射も同じ。
 - 用量を 1 回量で入力した処方は prescription-dose-basis 拡張(valueCode = single)を持つ。拡張の無い処方は 1 日量で入力したもの。区分は入力欄の意味だけで、薬剤行の量の形は変わらない。
 - レジメンの日オーダーとして出したときは requisition(regimen-instance)と regimen-order 拡張が付く。"""
 * category[orderType] = $order-type#prescription "処方"
@@ -224,7 +225,7 @@ Description: """薬剤の投与記録。実施記録の Procedure ハブ(与薬 
 - request = 元の MedicationRequest(オーダーに無い薬剤を投与したときは無し)。
 - effectiveDateTime または effectivePeriod。dosage の route / site / method / rateQuantity はオーダーから複製。dose は投与した量で、与薬では処方の 1 回量(doseQuantity。1 日量しか持たない明細は 1 日量 ÷ 1 日の服用回数)、不均等投与はその枠の量。
 - 注射のインスリンは dose に UCUM [iU] を持つ(経過表はこれでインスリンの行を作る)。スケールの薬剤は 0 単位でも dose を残し、supportingInformation = スケールに使った測定値(血糖値または主食の摂取量の Observation)、note = 手入力した主食の摂取量・フリースケールで選んだ行(「スケール: 条件」)・案内量と変えた理由。
-- medication-lot-number = 薬剤のロット番号(薬剤付加情報マスタでロット管理にした薬。注射・処置・手術・内視鏡・放射線の実施入力と、ロット管理画面の後入力)。輸血製剤は transfusion-lot-number。"""
+- medication-lot-number = 薬剤のロット番号(薬剤付加情報マスタでロット管理にした薬。注射・処置・手術・内視鏡・放射線の実施入力と、ロット管理画面の後入力)。輸血のバッグは FC_TransfusionMedicationAdministration(製剤番号は transfusion-lot-number)。"""
 * insert FCMeta
 * subject 1..1
 * subject only Reference(FC_Patient)

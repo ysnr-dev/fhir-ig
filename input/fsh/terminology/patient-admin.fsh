@@ -23,17 +23,28 @@ Description: "患者の注意情報(Flag)の区分。"
 * #clinical "臨床"
 * #advance-directive "意思"
 * #administrative "事務"
+* #health-maintenance "定期検査・検診"
 
 ValueSet: FlagCategoryVS
 Id: flag-category-vs
 Title: "注意情報の区分 ValueSet"
-Description: "注意情報の区分 ValueSet。"
-* insert AllOf(FlagCategoryCS)
+Description: "診療上の注意(FC_Flag)の区分。定期検査・検診の延期・対象外(health-maintenance)は含まない。"
+* insert FCMeta
+* FlagCategoryCS#safety "安全"
+* FlagCategoryCS#clinical "臨床"
+* FlagCategoryCS#advance-directive "意思"
+* FlagCategoryCS#administrative "事務"
 
 CodeSystem: PatientCautionCS
 Id: patient-caution
 Title: "注意区分(院内マスタ)"
 Description: "code = 院内マスタ patient_cautions のコード。display はマスタの名称を転記する。"
+* insert MasterCS
+
+CodeSystem: AdvisoryRuleCS
+Id: advisory-rule
+Title: "施設の規則(院内マスタ)"
+Description: "施設が条件式で定義する警告の規則。code = 院内マスタ master_advisory_rules のコード(管理画面「警告の規則マスタ」で編集。例: diabetes-hba1c-due 糖尿病の HbA1c 未検査)。display は規則の名称を転記する。定期検査・検診の延期・対象外の Flag.code に使う。"
 * insert MasterCS
 
 CodeSystem: RoomClassCS
@@ -126,9 +137,8 @@ Description: "入院の担当者区分 ValueSet。"
 CodeSystem: BloodTypeSourceCS
 Id: blood-type-source
 Title: "血液型の情報源"
-Description: "血液型 Observation.method。"
+Description: "手入力の血液型 Observation.method。検査で確定した型は検体検査の Observation を JLAC11 で読む。"
 * insert EnumCS
-* #tested "検査確定"
 * #reported "本人・家族の申告"
 * #referred "他院からの情報"
 
@@ -188,13 +198,14 @@ Description: "感染症の情報源 ValueSet。"
 CodeSystem: ScheduleServiceTypeCS
 Id: schedule-service-type
 Title: "予約枠の種類"
-Description: "Schedule.serviceType。Appointment には Schedule から複製する。"
+Description: "Schedule.serviceType。Appointment には Schedule から複製する。autologous は予約枠を持たない自己血の採血予定(Appointment だけ)で使う。"
 * insert EnumCS
 * #consultation "診察予約"
 * #exam "検査予約"
 * #rehab "リハビリ予約"
 * #nutrition-guidance "栄養指導予約"
 * #chemo "化学療法予約"
+* #autologous "自己血採血"
 
 ValueSet: ScheduleServiceTypeVS
 Id: schedule-service-type-vs

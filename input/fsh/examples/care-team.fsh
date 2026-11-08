@@ -52,9 +52,13 @@ Description: "チーム依頼 進捗 Task の例(介入中)"
 * focus = Reference(ServiceRequest/example-team-request-order)
 * for = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
-* authoredOn = "2026-04-03T14:00:00+09:00"
+* owner = Reference(CareTeam/example-care-team) "NST"
+* authoredOn = "2026-04-02T09:00:00+09:00"
 * lastModified = "2026-04-03T14:00:00+09:00"
 * executionPeriod.start = "2026-04-03T14:00:00+09:00"
+* description = "食事摂取量低下、Alb 2.8。栄養評価と介入をお願いします"
+* input[desiredDate].type.text = "希望日"
+* input[desiredDate].valueDate = "2026-04-02"
 
 Instance: example-team-round-note
 InstanceOf: FC_ClinicalNote

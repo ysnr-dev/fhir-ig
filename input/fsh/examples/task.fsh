@@ -96,6 +96,7 @@ Description: "病理検査 進捗 Task の例"
 * code.text = "病理検査"
 * focus = Reference(ServiceRequest/example-patho-order-header)
 * for = Reference(Patient/example-patient)
+* requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-10T13:00:00+09:00"
 * lastModified = "2026-04-10T13:00:00+09:00"
 * executionPeriod.start = "2026-04-10T13:00:00+09:00"

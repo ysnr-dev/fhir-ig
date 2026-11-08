@@ -81,6 +81,7 @@ Description: "Task.code。部門進捗 Task(オーダーの部門側の進捗)�
 * #endoscopy-exam "内視鏡"
 * #physio-exam "生理検査"
 * #patho-exam "病理検査"
+* #micro-exam "細菌検査"
 * #surgery "手術"
 * #treatment "処置"
 * #rehab "リハビリ"
@@ -111,6 +112,7 @@ Description: "Task.code。部門進捗 Task(オーダーの部門側の進捗)�
 * #ews-alert "早期警告"
 * #antimicrobial-notification "特定抗菌薬の届出"
 * #followup-recommendation "フォロー推奨"
+* #result-explanation "患者説明"
 * #rx-verification "処方監査"
 * #chemo-go "投与可否"
 
@@ -178,6 +180,21 @@ Id: followup-resolution-vs
 Title: "フォロー推奨への対応 ValueSet"
 Description: "フォロー推奨への対応 ValueSet。"
 * insert AllOf(FollowUpResolutionCS)
+
+CodeSystem: ResultExplanationResolutionCS
+Id: result-explanation-resolution
+Title: "患者説明の対応"
+Description: "患者説明 Task を記録するときの対応の区分(Task.output「対応」)。"
+* insert EnumCS
+* #explained "説明済"
+* #referred "紹介先で説明"
+* #not-needed "説明不要"
+
+ValueSet: ResultExplanationResolutionVS
+Id: result-explanation-resolution-vs
+Title: "患者説明の対応 ValueSet"
+Description: "患者説明の対応 ValueSet。"
+* insert AllOf(ResultExplanationResolutionCS)
 
 CodeSystem: ProvenanceActivityCS
 Id: provenance-activity

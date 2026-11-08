@@ -35,6 +35,8 @@
 ### 入院・外来・救急
 
 - [FC_InpatientEncounter](StructureDefinition-fc-inpatient-encounter.html): class = IMP。status planned(入院予定)/ in-progress / finished / entered-in-error / cancelled。`location` は現在のベッド(active)と過去のベッド(completed)、入院予定では病棟・病室・ベッド(planned + physicalType)。`serviceProvider` = 診療科、`participant` = 担当医(ATND)と担当看護師(`encounter-participant-role#nurse`)。拡張: `encounter-note`、`encounter-leave`(外出・外泊、0..*)、`encounter-transfer-plan`、`encounter-discharge-plan`。退院先は `hospitalization.dischargeDisposition`(退院の実施と退院時サマリーの確定で書く)。
+  - 外出・外泊の `end` は帰院前は帰院予定、帰院実施後は実際に戻った日時で、子拡張 `returned`(登録時 false、帰院実施で true)で見分けます。
+  - 転科・転棟の実施で診療科も変えたときは、移動先の `location` に `encounter-location-prior-department`(移る前の診療科)を付けます。直前の移動(転室・転床、転科・転棟の実施)の取消は、先頭の `location` を外して 1 つ前の `location` を active に戻し(`period.end` を外す)、この拡張があれば `serviceProvider` を元の科に戻します。取り消した移動の記録は残しません。
 - [FC_OutpatientEncounter](StructureDefinition-fc-outpatient-encounter.html): class = AMB。`appointment[0]` = 受付の Appointment、`location` = 診察室。status は in-progress 診察中 / onleave 一時終了 / finished 診察終了 / entered-in-error。当日の検査を受けに診察室を離れるときは一時終了にし、戻って診察を再開すると in-progress に戻ります。そのたびに過ぎた status と期間を `statusHistory` に 1 件積みます。一時終了の間も Appointment は checked-in のままで、診察終了で Appointment を fulfilled にします。診察開始の確認で待合表示板に呼び出さなかった(「呼出なし」)診察は `outpatient-board-call`(valueBoolean = false)を持ちます。
 - [FC_EmergencyEncounter](StructureDefinition-fc-emergency-encounter.html): class = EMER。予約(Appointment)を持たず、来院した時点で 1 件建てます。入院・外来とは class で分かれるので、それぞれの一覧には混ざりません。
 
@@ -92,12 +94,13 @@
 
 - [FC_AllergyIntolerance](StructureDefinition-fc-allergy-intolerance.html)(JP_AllergyIntolerance): J-FAGY のアレルゲンコード(食物 / 薬剤 YCM・GCM / 非食物非薬剤)。
 - [FC_Flag](StructureDefinition-fc-flag.html): 注意情報。JP Core に Flag プロファイルは無い(上流は HL7 基本定義で登録)。`category` = `flag-category`、`code` = 注意区分マスタ(`patient-caution`)+ text。
+- [FC_HealthMaintenanceFlag](StructureDefinition-fc-health-maintenance-flag.html): 定期検査・検診の延期・対象外。施設の規則(管理画面「警告の規則マスタ」、FHIR リソースではない)のうち定期項目(検査項目・実施記録・予防接種と間隔)を持つものは、対象の患者で項目の記録が無いか期限を過ぎると警告を出します。延期・対象外にするとこの Flag を作り、有効なあいだは警告を出しません。`category` = `flag-category#health-maintenance`、`code.coding` = 規則(`advisory-rule`)、`code.text` = 理由、延期は `period.end` = 延期の期限、対象外は `period.end` 無し。解除は status = inactive。診療上の注意の一覧と患者帯には出しません(`category:not=health-maintenance` で除く)。
 
 ### 例
 
 - [患者](Patient-example-patient.html) / [医師](Practitioner-example-practitioner.html) / [研修医](Practitioner-example-resident.html) / [薬剤師](Practitioner-example-pharmacist.html) / [職種ロール](PractitionerRole-example-practitioner-base-role.html) / [診療科ロール](PractitionerRole-example-practitioner-department-role.html)
 - [施設](Organization-example-organization.html) / [診療科](Organization-example-department.html)
 - [病棟](Location-example-ward.html) / [病室](Location-example-room.html) / [ベッド](Location-example-bed.html) / [診察室](Location-example-outpatient-room.html)
-- [入院](Encounter-example-encounter.html) / [外来受診](Encounter-example-outpatient-encounter.html) / [外来受診(一時終了)](Encounter-example-outpatient-encounter-paused.html) / [保険](Coverage-example-coverage.html)
+- [入院](Encounter-example-encounter.html) / [入院(転科・転棟後、帰院済みの外泊あり)](Encounter-example-transferred-encounter.html) / [外来受診](Encounter-example-outpatient-encounter.html) / [外来受診(一時終了)](Encounter-example-outpatient-encounter-paused.html) / [保険](Coverage-example-coverage.html)
 - [救急受診](Encounter-example-emergency-encounter.html) / [トリアージ](Observation-example-triage-observation.html) / [救急の処置ベッド](Location-example-emergency-bed.html) / [救急からの入院予定](Encounter-example-planned-admission-from-emergency.html) / [身元不明の患者](Patient-example-patient-unidentified.html)
-- [プロブレム](Condition-example-condition.html) / [保険病名](Condition-example-encounter-diagnosis.html) / [既往歴](Condition-example-past-history.html) / [アレルギー](AllergyIntolerance-example-allergy-intolerance.html) / [注意情報](Flag-example-flag.html)
+- [プロブレム](Condition-example-condition.html) / [保険病名](Condition-example-encounter-diagnosis.html) / [既往歴](Condition-example-past-history.html) / [アレルギー](AllergyIntolerance-example-allergy-intolerance.html) / [注意情報](Flag-example-flag.html) / [定期検査・検診の延期](Flag-example-health-maintenance-flag.html)

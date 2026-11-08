@@ -76,7 +76,8 @@ Description: """各部門オーダーのヘッダ ServiceRequest の共通形。
 - category の先頭がオーダー種別(order-type)。実施記録(Procedure)と同じく順序を固定する(上流サーバーは ServiceRequest の category をすべての coding で索引する)。
 - authoredOn は登録日時(システム時刻、更新しても変えない)。occurrenceDateTime はオーダー開始日(実施予定日)。日程未定の手術と、日付未定で出した放射線・生理・内視鏡は持たない。occurrencePeriod は使わない(上流が索引しない)。
 - requester は依頼医(Practitioner)。依頼科と病棟は拡張で持つ。
-- 対象の問題は reasonReference(Condition)、コメントは note[0].text。"""
+- 対象の問題は reasonReference(Condition)、コメントは note[0].text。
+- status は active で登録する。部門進捗 Task を持つ種別は、部門一覧の中止(Task を cancelled)と同じ transaction で revoked にし、中止取消で active に戻す。中止したオーダーを編集しても revoked のまま書く。他科依頼・チーム依頼・放射線治療・看護指示などは種別ごとの遷移に従う。"""
 * insert FCMeta
 * ^abstract = true
 * intent = #order

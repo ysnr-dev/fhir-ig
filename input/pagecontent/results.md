@@ -9,12 +9,12 @@
 | 放射線 読影 | [FC_RadDiagnosticReport](StructureDefinition-fc-rad-diagnostic-report.html) | LOINC LP29684-5 + v2-0074#RAD + 入院・外来区分 | JP_DocumentCodes_CS#18748-4 | preliminary / final / amended |
 | 生理検査 所見 | [FC_PhysioDiagnosticReport](StructureDefinition-fc-physio-diagnostic-report.html) | order-type#physio + v2-0074#OTH + 入院・外来区分 | exam-report#physio | preliminary / final / amended |
 | 内視鏡 所見 | [FC_EndoscopyDiagnosticReport](StructureDefinition-fc-endoscopy-diagnostic-report.html) | order-type#endoscopy + v2-0074#OTH + 入院・外来区分 | LOINC 18751-8 | preliminary / final / amended |
-| 病理診断 | [FC_PathoDiagnosticReport](StructureDefinition-fc-patho-diagnostic-report.html) | v2-0074#SP または #CP + 入院・外来区分 | LOINC 11526-1 | preliminary / final / amended 修正 |
+| 病理診断 | [FC_PathoDiagnosticReport](StructureDefinition-fc-patho-diagnostic-report.html) | v2-0074#SP または #CP + 入院・外来区分 | LOINC 11526-1 | registered 下書き / preliminary / final / amended 訂正 / appended 追加 |
 
 - 入院・外来区分は `lab-result-setting`(inpatient / outpatient)。
 - 依頼科は `order-department` 拡張。
-- 確定した報告を編集保存すると status が corrected(検体検査)/ amended(読影・生理検査・内視鏡・病理)に遷移します。
-- preliminary でない報告で依頼医宛の `result-review` 通知が作られ、確認すると結果確認の Provenance(verifier + signature)が付きます。オーダーに紐付かない結果の通知は宛先(owner)を持ちません。
+- 確定した報告を編集保存すると status が corrected(検体検査)/ amended(読影・生理検査・内視鏡)に遷移します。病理は amended 訂正報告か appended 追加報告を選びます。
+- 中間報告(preliminary)・下書き(registered)でない報告で依頼医宛の `result-review` 通知が作られ、確認すると結果確認の Provenance(verifier + signature)が付きます。オーダーに紐付かない結果の通知は宛先(owner)を持ちません。
 - 同じ報告に緊急異常値(検体検査)・重要所見(読影・生理検査・内視鏡)の通知が未対応で残っている間は `result-review` を作らず、既にある未対応の `result-review` は cancelled にします(1 つの結果に通知を 1 件にする)。緊急の通知を確認したときに、報告が final / corrected(amended)なら結果確認の Provenance も書き、未対応の `result-review` を completed にします。
 - `effectiveDateTime` の意味は報告ごとに違います: 検体検査・細菌検査 = 検体日(採取日、日付のみ)、読影・生理検査・内視鏡 = 検査日時(実施記録の日時。無ければオーダーの実施予定日)、病理 = 報告日。`issued` と `performer` は検体検査と読影・生理検査・内視鏡が持ち、細菌検査と病理は持ちません。
 
@@ -29,6 +29,7 @@
 - 所見([FC_MicroFindingObservation](StructureDefinition-fc-micro-finding-observation.html)): 培養結果(陰性 / 陽性)、塗抹・鏡検所見(string)、喀痰品質評価(Miller & Jones 分類 / Geckler 分類)、膿尿評価(method = 判定方法)。
 - 分離菌([FC_MicroIsolateObservation](StructureDefinition-fc-micro-isolate-observation.html)): `valueCodeableConcept` = 菌種(JANIS)、component = 菌量(半定量 / 定量)/ 菌数 / 起炎性。
 - 感受性([FC_MicroSusceptibilityObservation](StructureDefinition-fc-micro-susceptibility-observation.html)): `code` = 抗菌薬(JANIS コード + 同じコードに略号を display として付けた coding)、`derivedFrom` = 分離菌、`method` = 測定法、MIC は Quantity(µg/mL、comparator)、component = 阻止円径 / 判定(+)、`interpretation` = S / I / R。
+- オーダーに紐付く結果の保存・削除と同じ transaction で、進捗 Task(`micro-exam`)を進めます(最終報告で completed、中間報告で accepted、結果の削除で completed から accepted。[細菌検査](order-micro.html))。
 
 ### 放射線 読影
 
@@ -50,7 +51,13 @@
 
 - `result` = セクションごとの Observation([FC_PathoFindingObservation](StructureDefinition-fc-patho-finding-observation.html)、LOINC 22634-0 肉眼所見 / 22635-7 顕微鏡所見 / 22637-3 診断 / 10157-6 採取法・検体処理法)。細胞診の診断は `patho-cyto-judgement` と component 推定病変。
 - `specimen` = 検体(臓器・検体タイプ・実採取日)。検体が 1 件のときだけ Observation.specimen も指します。
+- `status`: registered 下書き(一時保存。新規か下書きのレポートだけ。臨床側には結果として見せず、通知も作らない)/ preliminary 中間報告 / final 最終報告。確定(final / amended / appended)したレポートを直すときは amended 訂正報告か appended 追加報告を選び、final には戻しません。Observation の `status` はレポートと同じで、追加報告では amended です。
+- `resultsInterpreter` = 診断医(最大 3 名、先頭が主たる診断医)。
 - 画像は `patho-report-image`(kind + image)。
+- 重要度(`patho-report-importance`: suspicious 悪性疑い / malignant 悪性)があると、検査結果確認の通知は priority = stat になり、input「印」に重要度の表示名が入ります。訂正・追加報告では「訂正報告」「追加報告」も「印」に入ります。
+- 確定した報告では、依頼医宛の患者説明 Task([FC_ResultExplanationTask](StructureDefinition-fc-result-explanation-task.html)、`result-explanation`)を同じ transaction で作り、検査結果フォローの台帳に載せます(通知のベルには出しません)。確定後に保存し直すと説明済みでも未対応に戻します。説明を記録すると completed になり、output に対応の区分(`result-explanation-resolution`: explained 説明済 / referred 紹介先で説明 / not-needed 説明不要)と説明日が付きます。
+- フォロー推奨は `patho-follow-up`(読影の `rad-follow-up` と同じ複合拡張)で、確定した報告でフォロー推奨 Task(`followup-recommendation`、種別 = patho)を作ります。
+- レポートを削除すると、未対応の検査結果確認・患者説明・フォロー推奨の Task を cancelled にします。
 - 診断(組織診・術中迅速)をテンプレート(シノプティックレポート。同梱は patho-synoptic-tnm-01 固形がん共通 TNM / patho-synoptic-colon-01 大腸癌)から記載したときは、`patho-diagnosis-response` が記入内容の QuestionnaireResponse を指し、診断の Observation の `valueString` にはその平文が入ります。QR はレポートと同じ transaction で作り、紐付けを外すと消します(レポートの削除でも消す)。テンプレートの項目は `pathology-synoptic` の `item.code` を持ち、院内がん登録の初期値(形態コード・グレード・病期)はこのコードで回答から値を拾います。レポートが指す QR はカルテの時系列に単独のカードとして出しません。
 
 ### JP Core との関係
@@ -64,4 +71,4 @@
 - 放射線: [読影レポート](DiagnosticReport-example-rad-diagnostic-report.html) / [重要所見の通知](Task-example-rad-critical-finding-task.html) / [フォロー推奨](Task-example-followup-recommendation-task.html)
 - 生理検査: [所見レポート](DiagnosticReport-example-physio-diagnostic-report.html) / [所見](Observation-example-physio-findings-observation.html) / [重要所見の通知](Task-example-physio-critical-finding-task.html)
 - 内視鏡: [所見レポート](DiagnosticReport-example-endoscopy-diagnostic-report.html) / [所見](Observation-example-endoscopy-findings-observation.html) / [重要所見の通知](Task-example-endoscopy-critical-finding-task.html)
-- 病理: [レポート](DiagnosticReport-example-patho-diagnostic-report.html)
+- 病理: [レポート](DiagnosticReport-example-patho-diagnostic-report.html) / [細胞診の追加報告](DiagnosticReport-example-patho-cyto-diagnostic-report.html) / [検査結果確認(重要度あり)](Task-example-patho-result-review-task.html) / [患者説明](Task-example-patho-result-explanation-task.html)

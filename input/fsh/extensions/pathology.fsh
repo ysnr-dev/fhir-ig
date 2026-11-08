@@ -63,3 +63,28 @@ Description: "診断(組織診・術中迅速)をテンプレート(シノプテ
 Context: DiagnosticReport
 * insert FCMeta
 * value[x] only Reference(FC_QuestionnaireResponse)
+
+Extension: PathoContainerCount
+Id: patho-container-count
+Title: "容器数(病理)"
+Description: "検体を入れた容器の数(1 以上)。検体明細の contained Specimen に必ず 1 つ付く。1 検体が複数の容器に分かれることがあり、検体ラベルは検体明細ごとの容器数の和だけ刷る(容器ごとの台帳は FC_PathoContainerSpecimen)。"
+Context: Specimen
+* insert FCMeta
+* value[x] only integer
+* valueInteger ^minValueInteger = 1
+
+Extension: PathoReportImportance
+Id: patho-report-importance
+Title: "病理レポートの重要度"
+Description: "悪性 / 悪性疑い。指定したときだけ付く。確定した報告の検査結果確認の通知を alert(stat)に、患者説明の台帳を caution(urgent)にし、どちらにも重要度の表示名を添える。"
+Context: DiagnosticReport
+* insert FCMeta
+* value[x] only Coding
+* valueCoding from PathoReportImportanceVS (required)
+
+Extension: PathoFollowUp
+Id: patho-follow-up
+Title: "フォロー推奨(病理)"
+Description: "フォロー推奨(再生検・追加検査・他科受診などの推奨の内容と期限)。推奨と期限がそろったときだけ付く。報告が確定(final / amended / appended)していれば、依頼医宛のフォロー推奨 Task(followup-recommendation)が同じ transaction で作られる。"
+Context: DiagnosticReport
+* insert FollowUpExtension

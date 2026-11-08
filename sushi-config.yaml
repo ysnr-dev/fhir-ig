@@ -92,6 +92,8 @@ pages:
     title: 検査結果・報告
   procedures.md:
     title: 実施記録(Procedure ハブ)
+  line-drain.md:
+    title: 留置物(ライン・ドレーン・カテーテル)
   records.md:
     title: 診療記録・退院時サマリー
   pathway.md:
@@ -124,6 +126,7 @@ menu:
   結果・実施:
     検査結果・報告: results.html
     実施記録: procedures.html
+    留置物: line-drain.html
   記録・計画:
     診療記録: records.html
     クリニカルパス: pathway.html

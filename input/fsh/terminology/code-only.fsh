@@ -277,3 +277,61 @@ Id: injection-verification-performer-vs
 Title: "注射の3点認証の実施者 ValueSet"
 Description: "注射の3点認証の実施者 ValueSet。"
 * insert AllOf(InjectionVerificationPerformerCS)
+
+CodeSystem: TransfusionVerificationStatusCS
+Id: transfusion-verification-status
+Title: "輸血の照合の状態"
+Description: "transfusion-verification 拡張の status の値。"
+* insert EnumCS
+* #verified "照合済"
+* #skipped "照合スキップ"
+
+ValueSet: TransfusionVerificationStatusVS
+Id: transfusion-verification-status-vs
+Title: "輸血の照合の状態 ValueSet"
+Description: "輸血の照合の状態 ValueSet。"
+* insert AllOf(TransfusionVerificationStatusCS)
+
+CodeSystem: TransfusionVerificationPatientCS
+Id: transfusion-verification-patient
+Title: "輸血の照合の患者照合"
+Description: "transfusion-verification 拡張の patient の値。"
+* insert EnumCS
+* #matched "一致"
+* #not-scanned "読み取りなし"
+
+ValueSet: TransfusionVerificationPatientVS
+Id: transfusion-verification-patient-vs
+Title: "輸血の照合の患者照合 ValueSet"
+Description: "輸血の照合の患者照合 ValueSet。"
+* insert AllOf(TransfusionVerificationPatientCS)
+
+CodeSystem: TransfusionReactionTimingCS
+Id: transfusion-reaction-timing-code
+Title: "輸血副作用の時期"
+Description: "transfusion-reaction-timing 拡張の値。immediate = 実施入力で記録した副作用(輸血中〜直後)、delayed = 実施後に追記した遅発性の副作用。"
+* insert EnumCS
+* #immediate "即時"
+* #delayed "遅発性"
+
+ValueSet: TransfusionReactionTimingVS
+Id: transfusion-reaction-timing-code-vs
+Title: "輸血副作用の時期 ValueSet"
+Description: "輸血副作用の時期 ValueSet。"
+* insert AllOf(TransfusionReactionTimingCS)
+
+CodeSystem: TransfusionObservationPointCS
+Id: transfusion-observation-point-code
+Title: "輸血の観察時点"
+Description: "transfusion-observation-point 拡張の値。"
+* insert EnumCS
+* #before "投与前"
+* #5min "5分後"
+* #15min "15分後"
+* #end "終了時"
+
+ValueSet: TransfusionObservationPointVS
+Id: transfusion-observation-point-code-vs
+Title: "輸血の観察時点 ValueSet"
+Description: "輸血の観察時点 ValueSet。"
+* insert AllOf(TransfusionObservationPointCS)

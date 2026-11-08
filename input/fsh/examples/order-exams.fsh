@@ -29,6 +29,8 @@ Usage: #inline
 * type = http://fhir-client.local/CodeSystem/janis-specimen-type#SPT "喀痰"
 * collection.bodySite.coding[site] = http://fhir-client.local/CodeSystem/micro-collection-site#LUNG "肺"
 * collection.method = http://fhir-client.local/CodeSystem/micro-collection-method#EXP "喀出"
+* collection.collectedDateTime = "2026-04-01T10:05:00+09:00"
+* collection.collector = Reference(Practitioner/example-practitioner) "山田 一郎"
 
 Instance: example-micro-order-specimen-group
 InstanceOf: FC_MicroOrderSpecimenGroup
@@ -267,6 +269,9 @@ Description: "病理検査オーダー ヘッダの例"
 * category[orderType] = $order-type#pathology "病理検査"
 * category[setting] = $prescription-setting#outpatient "外来"
 * code = http://fhir-client.local/CodeSystem/jahis-patho-exam-category#N000 "組織診"
+* code.text = "組織診"
+* identifier[0].system = "http://fhir-client.local/IdSystem/patho-accession-number"
+* identifier[0].value = "1"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-10T10:30:00+09:00"
@@ -281,8 +286,17 @@ Usage: #inline
 * id = "specimen"
 * subject = Reference(Patient/example-patient)
 * type = http://fhir-client.local/CodeSystem/jahis-patho-specimen-type#201 "生検"
+* type.text = "生検"
 * collection.bodySite.coding[organ] = http://fhir-client.local/CodeSystem/jahis-patho-organ#C16 "胃"
+* collection.bodySite.text = "胃"
 * collection.method = http://fhir-client.local/CodeSystem/jahis-patho-collection-method#01 "内視鏡下生検"
+* collection.method.text = "内視鏡下生検"
+* collection.quantity.value = 2
+* collection.quantity.unit = "個"
+* collection.quantity.system = $ucum
+* collection.quantity.code = #"{piece}"
+* collection.collectedDateTime = "2026-04-10T10:20:00+09:00"
+* extension[containerCount].valueInteger = 1
 
 Instance: example-patho-order-item
 InstanceOf: FC_PathoOrderItem
@@ -297,6 +311,6 @@ Description: "病理検査オーダー 検体明細の例"
 * subject = Reference(Patient/example-patient)
 * authoredOn = "2026-04-10T10:30:00+09:00"
 * occurrenceDateTime = "2026-04-10T10:15:00+09:00"
-* code.text = "胃体部 生検"
+* code.text = "胃"
 * contained[0] = example-patho-order-specimen
-* specimen = Reference(example-patho-order-specimen)
+* specimen = Reference(example-patho-order-specimen) "胃"

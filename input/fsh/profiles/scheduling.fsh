@@ -33,7 +33,8 @@ Description: """予約と当日受付。
 - appointmentType = v2-0276(ROUTINE 通常 / CHECKUP 健診 / FOLLOWUP 再診 / WALKIN 当日受付 / EMERGENCY 救急)。
 - participant[0] は必ず Patient、続いて Practitioner / Location。すべて required = required、status = accepted。
 - serviceType / specialty は Schedule から複製。当日受付・受付内容の変更では specialty = 選んだ診療科(SS-MIX2 コードを持たない院内独自の科は text だけ)。description = 予約枠の名前。slot は使った予約枠(同じ transaction で busy にする)。
-- basedOn = オーダーのヘッダ ServiceRequest(検査・リハビリ・栄養指導・化学療法の予約)。
+- basedOn = オーダーのヘッダ ServiceRequest(検査・リハビリ・栄養指導・化学療法の予約)。輸血オーダーの自己血の採血予定は予約枠を持たない FC_AutologousCollectionAppointment。
+- オーダーの中止・終了・退院での打ち切りでは、そのオーダーの予約を同じ transaction で cancelled にし、Slot を free に戻す(検査は有効な予約すべて、リハビリ・栄養指導はその日以降に始まる予約だけ)。
 - appointment-visit-kind 拡張 = 受付で指定した初診 / 再診(未指定は拡張ごと持たない)。
 - appointment-checked-in-at 拡張 = 実際の受付日時(checked-in にしたときに付き、checked-in 以外の status に変えると外れる)。レセプトコンピュータからの受付取込(backend)は identifier.system = `http://fhir-client.local/integrations/receipt-computer/reception` で条件付き PUT し、reception-coverage-set 拡張を付ける。
 - 受付番号 = identifier(system = `http://fhir-client.local/identifier/reception-number`)。受付(checked-in)にするときに backend が払い出す当日の連番を書き、受付を取り消すと外す。レセプトコンピュータから取り込んだ受付は、レセコンが振った受付 ID(先頭のゼロを除く)を backend が同じ system で書く。

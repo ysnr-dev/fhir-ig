@@ -151,7 +151,9 @@ Description: """入院。
 - class = v3-ActCode#IMP。status: planned 入院予定 / in-progress 入院中 / finished 退院 / entered-in-error 入院取消 / cancelled 予定取消。
 - period.start = 入院日時、period.end = 退院日時。
 - location: 入院中は先頭が現在のベッド(status = active)、転床した過去のベッドが status = completed + period.end で続く。入院予定では病棟・病室・ベッドを status = planned で持ち physicalType(wa / ro / bd)で区別する。
+- 転科・転棟の実施で診療科も変えたときは、移動先の location に encounter-location-prior-department(移る前の serviceProvider)を付ける。直前の移動の取消は、先頭の location を外して 1 つ前の location を status = active(period.end を外す)に戻し、その拡張があれば serviceProvider を元の科に戻す(取り消した移動の記録は残さない)。
 - serviceProvider = 診療科。participant は担当医(ATND)と担当看護師(encounter-participant-role#nurse)。
+- encounter-leave(外出・外泊)の end は、帰院前は帰院予定、帰院実施後は実際に戻った日時で、returned = 帰院実施済みか(登録時は false、帰院実施で true)。
 - hospitalization.dischargeDisposition = 退院先(discharge-disposition: home / other-hcf / snf / hosp / aadvice / exp / oth)。退院の実施(退院モーダル)で書き、退院時サマリー確定時にも同じ transaction で PUT する。
 - 入院の経緯(任意。入院予定・入院登録・入院実施で入力し、DPC 様式1 の入院情報の初期値になる): hospitalization.admitSource = 入院経路(dpc-admission-route の 1 / 4 / 5 / 8 / 9)、priority = 予定・救急医療入院(dpc-admission-type)、拡張 encounter-referral / encounter-from-outpatient / encounter-ambulance(入院経路が 1 / 4 / 5 のとき 3 つとも持つ)と encounter-prior-home-care。
 - 救急外来から作った入院予定は、admitSource に HL7 admit-source#emd の coding を並べ(入院経路の coding とは system で区別する)、encounter-origin-emergency 拡張で元の救急受診を指す。"""
@@ -163,6 +165,7 @@ Description: """入院。
 * participant.individual only Reference(FC_Practitioner)
 * location.location only Reference(FC_Ward or FC_HospitalRoom or FC_Bed)
 * location.physicalType ^short = "入院予定のとき wa / ro / bd"
+* location.extension contains EncounterLocationPriorDepartment named priorDepartment 0..1
 * extension contains
     EncounterNote named note 0..1 and
     EncounterLeave named leave 0..* and
@@ -355,6 +358,33 @@ Description: "患者の注意情報。JP Core に Flag プロファイルは無�
 * code.coding.system = "http://fhir-client.local/CodeSystem/patient-caution"
 * author only Reference(FC_Practitioner)
 
+Profile: FC_HealthMaintenanceFlag
+Parent: Flag
+Id: fc-health-maintenance-flag
+Title: "定期検査・検診の延期・対象外"
+Description: """施設の規則のうち定期項目(何を・どの間隔で)を持つもの(定期検査・検診)の、患者ごとの延期・対象外。有効なあいだはその規則の期限の警告(記録なし・期限超過)を出さない。診療上の注意の一覧と患者帯には出さない(注意の検索は category:not = health-maintenance で除く)。
+
+- status: active 有効 / inactive 解除。解除で period.end が無ければ解除した日を入れる。
+- category = flag-category#health-maintenance「定期検査・検診」。
+- code.coding = 規則(advisory-rule、display = 規則の名称)。code.text = 理由(入力したときだけ)。
+- period.start = 登録した日。延期は period.end = 延期の期限(過ぎると延期は効かない)。対象外は period.end を持たない。
+- author = 登録した職員(医療従事者に紐付くアカウントのときだけ)。"""
+* insert FCMeta
+* subject only Reference(FC_Patient)
+* category 1..1 MS
+* category = FlagCategoryCS#health-maintenance "定期検査・検診"
+* code.coding 1..1
+* code.coding.system 1..1
+* code.coding.system = "http://fhir-client.local/CodeSystem/advisory-rule"
+* code.coding.code 1..1
+* code.text MS
+* code.text ^short = "延期・対象外の理由"
+* period 1..1
+* period.start 1..1
+* period.end MS
+* period.end ^short = "延期の期限(対象外は解除まで持たない)"
+* author only Reference(FC_Practitioner)
+
 Profile: FC_OrderProvenance
 Parent: Provenance
 Id: fc-order-provenance
@@ -383,7 +413,7 @@ Profile: FC_AdvisoryOverrideProvenance
 Parent: Provenance
 Id: fc-advisory-override-provenance
 Title: "警告の確認の来歴"
-Description: """オーダーの警告(薬剤のアレルギー・重複・相互作用・用量・特定抗菌薬、造影剤・MRI の注意、レジメンの適応基準・体重・重複適用、CDS Hooks のカードなど)のうち、確認を要するものを理由を添えて無視して登録・更新したときの来歴。処方・注射・放射線・生理検査・内視鏡・放射線治療・レジメン適用・食事の登録で、オーダーの来歴(FC_OrderProvenance)と同じ transaction に別の 1 件として付く(オーダーの来歴が作られないときは作らない)。
+Description: """オーダーの警告(薬剤のアレルギー・重複・相互作用・用量・特定抗菌薬、造影剤・MRI の注意、レジメンの適応基準・体重・重複適用、施設が条件式で定義する規則、CDS Hooks のカードなど)のうち、確認を要するものを理由を添えて無視して登録・更新したときの来歴。処方・注射・放射線・生理検査・内視鏡・放射線治療・レジメン適用・食事の登録で、オーダーの来歴(FC_OrderProvenance)と同じ transaction に別の 1 件として付く(オーダーの来歴が作られないときは作らない)。
 
 - target = オーダーの来歴と同じ(ヘッダ ServiceRequest と同じ Bundle の MedicationRequest)。
 - activity = provenance-activity#override「警告の確認」。
@@ -414,3 +444,30 @@ Description: "検査結果などを確認したことの来歴。verifier の ag
 * agent.who only Reference(FC_Practitioner)
 * signature 1..1
 * signature.type.system = $signature-type
+
+Profile: FC_DeleteProvenance
+Parent: Provenance
+Id: fc-delete-provenance
+Title: "削除の来歴"
+Description: """診療記録を消したときの、誰が・いつ・なぜ消したかの来歴。画面ではなく backend の中継(/fhir)が、削除を含む transaction に 1 件足す(単体の DELETE は、削除とこの来歴の transaction に組み直して上流へ送る)。
+
+- 対象は `Type/id` を指す削除のうち Patient / Composition / ServiceRequest / MedicationRequest / MedicationAdministration / MedicationDispense / MedicationStatement / QuestionnaireResponse / Observation / DiagnosticReport / Specimen / Procedure / Condition / AllergyIntolerance / DocumentReference / Flag / CarePlan / Goal / Encounter / Appointment / ImagingStudy。条件付き削除と、Task などそれ以外の型の削除には付けない。
+- target = その transaction で消したリソース(1 件ずつ。消した後なので参照先は削除済み)。recorded = 中継が書いた時刻(日本時間、ミリ秒まで)。
+- activity = v3-DataOperation#DELETE。
+- agent = enterer だけ。who = 消した職員。医療従事者に紐付くアカウントなら Practitioner の参照と display = 漢字氏名(姓 名)、それ以外(管理者など)は display = ログイン名だけ。
+- reason[0].text = 削除の理由(画面で入力したときだけ。200 文字まで)。"""
+* insert FCMeta
+* target 1..*
+* recorded 1..1
+* activity 1..1
+* activity = $v3-DataOperation#DELETE
+* agent 1..1
+* agent.type 1..1
+* agent.type = $provenance-participant-type#enterer
+* agent.who only Reference(FC_Practitioner)
+* agent.who.display MS
+* reason 0..1 MS
+* reason.coding 0..0
+* reason.text 1..1
+* reason.text ^short = "削除の理由"
+* signature 0..0

@@ -32,7 +32,7 @@ Profile: FC_PathwayApplyCarePlan
 Parent: FC_PathwayCarePlan
 Id: fc-pathway-apply-care-plan
 Title: "パス適用(根)"
-Description: "パスの適用 1 回を表す根の CarePlan。status: active → completed / revoked。period = 適用期間、encounter、addresses = 対象の病名、instantiatesUri = `http://fhir-client.local/pathway/{code}`。identifier = ePath apply-id(値 = {施設番号}.{uuid})。終了時は apply Goal(lifecycleStatus completed / cancelled、EPathGoalStatusReason)を作る。フェーズ分岐のあるパスはフェーズ単位で段階的に適用し、病日に pathway-phase / pathway-phase-note を付ける。"
+Description: "パスの適用 1 回を表す根の CarePlan。status: active → completed / revoked。title = パス名。period.start = 最初の病日の日付(終了で period.end)、encounter、addresses = 対象の病名(選んだときだけ)、instantiatesUri = `http://fhir-client.local/pathway/{code}`。identifier = ePath apply-id(値 = {施設番号}.{uuid})。拡張は ePath の EPathCarePlanAdaptiveCriteriaConfirmation(0 未確認 / 1 確認。常に付く)/ EPathCarePlanAdaptiveCriteriaText(適応基準のあるパスだけ)/ EPathCarePlanScheduledDays(予定日数のあるパスだけ)と、pathway-version(版のあるパスだけ)。終了時は apply Goal(lifecycleStatus completed / cancelled、EPathGoalStatusReason)を作る。フェーズ分岐のあるパスはフェーズ単位で段階的に適用し、病日に pathway-phase / pathway-phase-note を付ける。"
 * category[marker] ^patternCodeableConcept.coding[1].system = "http://fhir-client.local/CodeSystem/pathway-level"
 * category[marker] ^patternCodeableConcept.coding[1].code = #apply
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/apply-id"
@@ -41,12 +41,13 @@ Description: "パスの適用 1 回を表す根の CarePlan。status: active →
 * period 1..1
 * encounter only Reference(FC_InpatientEncounter or FC_OutpatientEncounter)
 * addresses only Reference(FC_Condition)
+* extension contains PathwayVersion named version 0..1
 
 Profile: FC_PathwayEventCarePlan
 Parent: FC_PathwayCarePlan
 Id: fc-pathway-event-care-plan
 Title: "パスの病日"
-Description: "病日(イベント)の CarePlan。partOf = [適用]。period.start = period.end = その日。identifier = ePath event-id(値は適用の値に「.{経過日数}[-{pathStep}]」を連結したもの)。ePath の EventElapsedDays / PathStep / PathStepName / PathStepInpatientOutpatientType / ScheduledDays 拡張を持つ。pathway-phase = フェーズ。"
+Description: "病日(イベント)の CarePlan。partOf = [適用]。period.start = period.end = その日。identifier = ePath event-id(値は適用の値に「.{経過日数}[-{pathStep}]」を連結したもの)。ePath の EPathCarePlanEventElapsedDays / EPathCarePlanPathStep / EPathCarePlanPathStepInpatientOutpatientType(I / O)拡張を必ず持ち、ステップ名があれば EPathCarePlanPathStepName を持つ。pathway-phase = フェーズ(フェーズのあるパスだけ)。pathway-major-event = 主要イベントの名前、pathway-major-event-task = 主要イベントに選んだその日のタスク Procedure(タスクから選んだときだけ。同じ transaction で作る)。病日の総合評価 Observation が basedOn でこれを指す。"
 * category[marker] ^patternCodeableConcept.coding[1].system = "http://fhir-client.local/CodeSystem/pathway-level"
 * category[marker] ^patternCodeableConcept.coding[1].code = #event
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/event-id"
@@ -55,13 +56,15 @@ Description: "病日(イベント)の CarePlan。partOf = [適用]。period.star
 * period 1..1
 * extension contains
     PathwayPhase named phase 0..1 and
-    PathwayPhaseNote named phaseNote 0..1
+    PathwayPhaseNote named phaseNote 0..1 and
+    PathwayMajorEvent named majorEvent 0..1 and
+    PathwayMajorEventTask named majorEventTask 0..1
 
 Profile: FC_PathwayUnitCarePlan
 Parent: FC_PathwayCarePlan
 Id: fc-pathway-unit-care-plan
 Title: "パスの OAT 単位"
-Description: "OAT(アウトカム・アセスメント・タスク)単位の CarePlan。partOf = [適用, 病日]。category の 2 番目以降に ePath のアウトカム分類を追加で持つ(区分 G 患者目標 / H 患者状態 = EPathBOMOutcomeCategoryCS、コード = EPathBOMOutcomeCodeCS または EPathLocalOutcomeCodeCS、コード体系だけ選んだときは EPathLocalOutcomeCategoryCS)。重要アウトカムは EPathCarePlanCriticalIndicator、予定外に足した単位は EPathCarePlanUnplannedKind 拡張を持つ。goal = アウトカム Goal。identifier = ePath oat-unit-id(値は病日の値に「.{unitKey}」を連結したもの)。評価 Observation が basedOn でこれを指す。"
+Description: "OAT(アウトカム・アセスメント・タスク)単位の CarePlan。partOf = [適用, 病日]。category の 2 番目以降に ePath のアウトカム分類を 1 coding ずつ追加で持つ(区分 G 患者目標 / H 患者状態 / K 知識・教育・理解 / F 生活動作・リハビリ = EPathBOMOutcomeCategoryCS(display 無し。ローカルコードのパスでも同じ)、BOM のアウトカムは中分類 = EPathBOMOutcomeSubCategoryCS(display = 中分類名)、コード = EPathBOMOutcomeCodeCS または EPathLocalOutcomeCodeCS(display = アウトカム名)、コード体系だけ選んだときは EPathLocalOutcomeCategoryCS)。重要アウトカムは EPathCarePlanCriticalIndicator、予定外に足した単位は EPathCarePlanUnplannedKind 拡張を持つ。goal = アウトカム Goal。identifier = ePath oat-unit-id(値は病日の値に「.{unitKey}」を連結したもの)。評価 Observation が basedOn でこれを指す。"
 * category[marker] ^patternCodeableConcept.coding[1].system = "http://fhir-client.local/CodeSystem/pathway-level"
 * category[marker] ^patternCodeableConcept.coding[1].code = #oat-unit
 * category ^short = "2 番目以降に ePath のアウトカム分類を持つ"
@@ -73,7 +76,7 @@ Profile: FC_PathwayAssessmentCarePlan
 Parent: FC_PathwayCarePlan
 Id: fc-pathway-assessment-care-plan
 Title: "パスのアセスメント"
-Description: "アセスメントの CarePlan。partOf = [適用, 病日, OAT 単位]。category の 2 番目以降に ePath のアセスメント分類(EPathBOMAssessmentCategoryCS / EPathBOMAssessmentCodeCS または EPathLocalAssessmentCategoryCS / EPathLocalAssessmentCodeCS、コードが無ければ EPathAssessmentCodeEmptyCS#ZZZZZZZZZZ)と MEDIS 看護観察の coding を追加で持つことがある。goal = アセスメント Goal(target.detailString = 目標値)。identifier = ePath assessment-id(値は OAT 単位の値に連結)。タスク Procedure と実測 Observation が basedOn でこれを指す。"
+Description: "アセスメントの CarePlan。partOf = [適用, 病日, OAT 単位]。category の 2 番目以降に ePath のアセスメント分類(EPathBOMAssessmentCategoryCS / EPathBOMAssessmentCodeCS または EPathLocalAssessmentCategoryCS / EPathLocalAssessmentCodeCS、display = 分類名・観察項目名)と MEDIS 看護観察の coding を 1 coding ずつ追加で持つ。どれも無い観察項目と、観察項目に結んでいないタスクを包む「タスクのみの観察項目」(title 無し)は EPathAssessmentCodeEmptyCS#ZZZZZZZZZZ を持つ。goal = アセスメント Goal(適正値か基準のある観察項目だけ)。identifier = ePath assessment-id(値は OAT 単位の値に「.{assessmentKey}」を連結したもの。タスクのみの観察項目は assessmentKey = ZZZZZZZZZZ)。タスク Procedure と実測 Observation が basedOn でこれを指す。"
 * category[marker] ^patternCodeableConcept.coding[1].system = "http://fhir-client.local/CodeSystem/pathway-level"
 * category[marker] ^patternCodeableConcept.coding[1].code = #assessment
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/assessment-id"
@@ -84,20 +87,37 @@ Profile: FC_PathwayAssessmentGoal
 Parent: Goal
 Id: fc-pathway-assessment-goal
 Title: "パスのアセスメント目標"
-Description: "アセスメントの目標値。target.detailString = 目標値。identifier = ePath assessment-goal-id。"
+Description: """観察項目の適正値(ePath の Goal AssessmentExecution)。適正値か基準のある観察項目にだけ、適用の時点で作る。
+
+- lifecycleStatus = active。description.text = 観察項目名。identifier = ePath assessment-goal-id(値はアセスメントの identifier と同じ)。
+- target[0].detailString = 適正値の表記(入力した適正値。無ければ基準から組んだ「60〜100」「3以下」「－・±」など)。
+- 構造化した基準は target を分けて続ける: 数値の範囲は detailRange(low / high の片方だけのこともある)の target 1 つ、許容値の列挙は値ごとに detailCodeableConcept.text の target。
+- target.measure はどれも同じ: 観察項目のコード(EPathBOMAssessmentCodeCS または EPathLocalAssessmentCodeCS、display = 観察項目名。コードのある観察項目だけ)+ text = 観察項目名。
+- 評価で実測値を基準に当てると、achievementStatus = 判定(ePath EPathStateOfAchievementCS: 1 達成 / 2 未達成（バリアンス）)と statusDate を書く。判定できない(基準か実測値が無い)ときは両方を持たない(= 未評価)。"""
 * insert FCMeta
+* lifecycleStatus = #active
+* description.text 1..1
 * subject only Reference(FC_Patient)
+* identifier 1..1
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/assessment-goal-id"
-* target.detail[x] only string
+* target 1..*
+* target.measure 1..1
+* target.measure.text 1..1
+* target.detail[x] 1..1
+* target.detail[x] only string or Range or CodeableConcept
 
 Profile: FC_PathwayOutcomeGoal
 Parent: Goal
 Id: fc-pathway-outcome-goal
 Title: "パスのアウトカム目標"
-Description: "OAT 単位のアウトカム。評価を記録すると lifecycleStatus = completed、achievementStatus = 達成状況(EPathStateOfAchievementCS)、statusDate、outcomeReference = 評価 Observation になる。identifier = ePath outcome-goal-id(値は OAT 単位の identifier と同じ)。"
+Description: "OAT 単位のアウトカム。最初の評価を記録したときに作り、OAT 単位の CarePlan.goal から指す。以後の評価のたびに最新の内容で書き換える。description.text = アウトカム名。lifecycleStatus = completed(達成 / 未達成を選んだとき)/ active(未評価、または達成状況を選んでいないとき)。achievementStatus = 最新の達成状況(EPathStateOfAchievementCS。選んだときだけ)。statusDate = 最新の評価日。outcomeReference = 評価 Observation の記録すべて(記録順で末尾が最新)。identifier = ePath outcome-goal-id(値は OAT 単位の identifier と同じ)。"
 * insert FCMeta
+* description.text 1..1
 * subject only Reference(FC_Patient)
+* identifier 1..1
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/outcome-goal-id"
+* statusDate 1..1
+* outcomeReference 1..*
 * outcomeReference only Reference(FC_PathwayEvaluationObservation)
 
 Profile: FC_PathwayApplyGoal
@@ -114,7 +134,15 @@ Profile: FC_PathwayEvaluationObservation
 Parent: Observation
 Id: fc-pathway-evaluation-observation
 Title: "パスのアウトカム評価"
-Description: "OAT 単位のアウトカム評価。category[0] = care-plan-type#clinical-pathway。code = ePath EPathEvaluationItemCS#judgement(display = 評価、text = アウトカム名)。valueCodeableConcept = 達成状況(ePath EPathStateOfAchievementCS: 1 達成 / 2 未達成 / 3 未評価)。component = S / O / A / P と自由記載の comp-assessment(code = EPathEvaluationItemCS、valueString。テンプレートで書いたときは pathway-evaluation-template)。note[0] = コメント。basedOn = OAT 単位の CarePlan。identifier = ePath observation-evaluation-id(値は OAT 単位の identifier と同じ)。order-department = 記録した診療科(初回の評価で付け、評価し直しても書き換えない)。重要アウトカム(EPathCarePlanCriticalIndicator = Y)を未達成にしたときだけ pathway-variance 通知が作られ、未達成でなくなれば通知は cancelled になる。"
+Description: """OAT 単位のアウトカム評価の記録 1 回分。評価を記録するたびに新しく作り、前の記録は書き換えも削除もしない(1 病日に複数回の評価をすべて残す)。アウトカム Goal の outcomeReference がすべての記録を指す。
+
+- category[0] = care-plan-type#clinical-pathway。code = ePath EPathEvaluationItemCS#judgement(display = 評価、text = アウトカム名)。effectiveDateTime = 記録日時、performer = 記録者。basedOn = OAT 単位の CarePlan。
+- identifier = ePath observation-evaluation-id。値は OAT 単位の identifier に「.{記録番号}」を連結したもの(記録番号はその OAT 単位の評価・実測値の記録で通しの 1, 2, …)。
+- valueCodeableConcept = 達成状況(ePath EPathStateOfAchievementCS: 1 達成 / 2 未達成（バリアンス）/ 3 未評価。選んだときだけ)。
+- component = 記載欄(S / O / A / P、または自由記載の comp-assessment のどちらかの形式。code = EPathEvaluationItemCS、display 無し、valueString)。書いた欄だけ持つ。テンプレートで書いた欄は pathway-evaluation-template。
+- note[0] = コメント(text と time = 記録日時)。
+- 達成状況・記載・コメントのどれかがあるときだけ作る。order-department = 記録した診療科。
+- 重要アウトカム(EPathCarePlanCriticalIndicator = Y)を未達成にしたときだけ pathway-variance 通知が作られ、未達成でなくなれば通知は cancelled になる。"""
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/observation-evaluation-id"
@@ -125,7 +153,12 @@ Description: "OAT 単位のアウトカム評価。category[0] = care-plan-type#
 * category ^slicing.ordered = true
 * category contains type 1..1
 * category[type] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
+* status = #final
+* code.coding 1..1
 * code.coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathEvaluationItemCS"
+* code.coding.code = #judgement
+* code.text 1..1
+* effective[x] only dateTime
 * value[x] only CodeableConcept
 * basedOn 1..1
 * basedOn only Reference(FC_PathwayUnitCarePlan)
@@ -137,7 +170,7 @@ Profile: FC_PathwayResultObservation
 Parent: Observation
 Id: fc-pathway-result-observation
 Title: "パスのアセスメント実測値"
-Description: "アセスメント項目の実測値。category[0] = care-plan-type#clinical-pathway。code = アセスメントの coding(あれば)+ text = 項目名。値は項目の表現タイプに応じて valueQuantity(unit は文字列のみ)/ valueCodeableConcept(text + nursing-observation-result)/ valueString / component(2 値・血圧)のどれか。basedOn = アセスメントの CarePlan。identifier = ePath observation-result-id(値は OAT 単位の値に「.{assessmentKey}」を連結したもの)。"
+Description: "アセスメント項目の実測値の記録 1 回分。評価の記録のときに、値が入っていて前回の記録と違う観察項目だけ新しく作る(前の記録は残す)。category[0] = care-plan-type#clinical-pathway。code = アセスメントの CarePlan.category にある ePath の分類・コードの coding(MEDIS 看護観察の coding は除く。あれば)+ text = 項目名。値は項目の表現タイプに応じて valueQuantity(unit は文字列のみ)/ valueCodeableConcept(text + nursing-observation-result)/ valueString / component(2 値・血圧)のどれか。effectiveDateTime = 記録日時、performer = 記録者。basedOn = アセスメントの CarePlan。identifier = ePath observation-result-id(値は OAT 単位の値に「.{assessmentKey}.{記録番号}」を連結したもの。記録番号は同じ回の評価 Observation と同じ)。"
 * insert FCMeta
 * subject only Reference(FC_Patient)
 * identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/observation-result-id"
@@ -148,9 +181,41 @@ Description: "アセスメント項目の実測値。category[0] = care-plan-typ
 * category ^slicing.ordered = true
 * category contains type 1..1
 * category[type] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
+* status = #final
+* code.text 1..1
+* effective[x] only dateTime
 * value[x] only Quantity or CodeableConcept or string
 * basedOn 1..1
 * basedOn only Reference(FC_PathwayAssessmentCarePlan)
+
+Profile: FC_PathwayDayAssessmentObservation
+Parent: Observation
+Id: fc-pathway-day-assessment-observation
+Title: "パスの病日の総合評価"
+Description: "病日ごとの医師の総合評価(ePath の compAssessment)。病日に 1 件で、書き直すと同じ Observation を上書きし、本文を空にすると削除する。category[0] = care-plan-type#clinical-pathway。code = ePath EPathEvaluationItemCS#comp-assessment(display = 総合評価、text = 「病日 {経過日数} {病日の表示}」)。valueString = 本文。effectiveDateTime = 記録日時、performer = 記録者。basedOn = 病日の CarePlan(病日の CarePlan からは指さない)。identifier = ePath observation-comp-assessment-id(値は病日の identifier と同じ)。order-department = 記録した診療科(新規のときに付け、上書きでは書き換えない)。"
+* insert FCMeta
+* status = #final
+* subject only Reference(FC_Patient)
+* identifier 1..1
+* identifier.system = "http://e-path.jp/fhir/ePath/IdSystem/observation-comp-assessment-id"
+* category 1..*
+* category ^slicing.discriminator[0].type = #pattern
+* category ^slicing.discriminator[0].path = "$this"
+* category ^slicing.rules = #open
+* category ^slicing.ordered = true
+* category contains type 1..1
+* category[type] = http://fhir-client.local/CodeSystem/care-plan-type#clinical-pathway
+* code.coding 1..1
+* code.coding.system = "http://e-path.jp/fhir/ePath/CodeSystem/EPathEvaluationItemCS"
+* code.coding.code = #comp-assessment
+* code.text 1..1
+* effective[x] 1..1
+* effective[x] only dateTime
+* value[x] 1..1
+* value[x] only string
+* basedOn 1..1
+* basedOn only Reference(FC_PathwayEventCarePlan)
+* extension contains OrderDepartment named orderDepartment 0..1
 
 // ---- 看護計画 ----
 // 看護問題 1 件を Condition(FC_NursingProblem)・CarePlan・Goal で持ち、評価を Observation で残す(nursing-care-plan.md)。

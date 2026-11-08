@@ -15,7 +15,11 @@ fhir-client が `identifier.system` / `accessionIdentifier.system` / `requisitio
 | `surgery-order-item-number` | 手術 術式明細 | 1 = 主術式 |
 | `treatment-order-item-number` | 処置 明細 | 連番 |
 | `transfusion-order-item-number` | 輸血 製剤明細 | 連番 |
-| `lab-label-number` | 検体ラベルの Specimen.accessionIdentifier | 上流サーバーが採番する 11 桁(10 桁連番 + M10W3 チェックディジット) |
+| `blood-product-number` | 輸血の出庫したバッグ・採血した自己血の MedicationDispense.identifier | 製剤番号(献血番号)。自己血の既定は `A-{患者番号}-{採血日 YYYYMMDD}-{回数}` |
+| `lab-label-number` | 検体ラベルの Specimen.accessionIdentifier(検体検査の採血管・病理の容器・細菌検査の容器で共通) | 上流サーバーが採番する 11 桁(10 桁連番 + M10W3 チェックディジット) |
+| `patho-container` | 病理検体の容器の台帳 Specimen.identifier | `{検体明細の id}:{明細内の容器の順番}` |
+| `micro-container` | 細菌検査の容器の台帳 Specimen.identifier | 検体の容器 = 検体グループ明細の id、別容器の検査項目(ボトル)= その検査項目明細の id |
+| `patho-accession-number` | 病理検査 ヘッダ ServiceRequest.identifier | 病理受付番号。受付で上流の `ServiceRequest/$next-identifier` が払い出す連番 |
 
 #### 束ねる識別子(`http://fhir-client.local/Identifier/...`)
 
