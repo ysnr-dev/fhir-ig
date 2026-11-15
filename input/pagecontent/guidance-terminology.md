@@ -27,7 +27,7 @@ fhir-client が使うコードシステムは 3 種類に分かれます。
 | MEDIS | `http://medis.or.jp/CodeSystem/...`、`urn:oid:1.2.392.200119.4.704` | 標準病名マスタ、看護実践用語標準マスタ |
 | YJ コード | `http://capstandard.jp/iyaku.info/CodeSystem/YJ-code` | 医薬品 |
 | JJ1017 | 本 IG の `jj1017-32 / jj1017-16m / jj1017-16s / jj1017-modality / jj1017p / jj1017-laterality` | 放射線検査の手技・モダリティ・部位。原典に FHIR 用 URI が無いためローカル URI を割り当てている |
-| JLAC10 / JLAC11 | 本 IG の `jlac10 / jlac11 / jlac11-specimen` | 臨床検査項目・材料。同上 |
+| JLAC10 / JLAC11 | 本 IG の `jlac10 / jlac11 / jlac11-specimen / jlac11-analyte` | 臨床検査項目・材料。同上 |
 | JANIS | 本 IG の `janis-*` | 細菌検査の検体種別・菌種・抗菌薬・測定法。同上 |
 | JAHIS | 本 IG の `jahis-patho-*` | 病理の検査区分・検体タイプ・臓器・採取方法。同上 |
 | SS-MIX2 | 本 IG の `ssmix2-department-code` | 診療科コード。同上 |

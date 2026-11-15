@@ -303,10 +303,10 @@ Description: "化学療法レジメン適用の例"
 * intent = #plan
 * identifier[regimenInstance].system = "http://fhir-client.local/Identifier/regimen-instance"
 * identifier[regimenInstance].value = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
-* instantiatesUri = "http://fhir-client.local/regimen/mFOLFOX6"
+* instantiatesUri = "http://fhir-client.local/regimen/900001"
 * category[orderType] = $order-type#chemo-regimen "化学療法"
 * category[setting] = $prescription-setting#outpatient "外来"
-* code = http://fhir-client.local/CodeSystem/regimen#mFOLFOX6 "mFOLFOX6"
+* code = http://fhir-client.local/CodeSystem/regimen#900001 "mFOLFOX6"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-01T14:00:00+09:00"

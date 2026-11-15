@@ -159,7 +159,38 @@
 
 ### 化学療法レジメン
 
-レジメンの定義は backend のマスタ(PlanDefinition は無し)で、適用は `intent = plan` の ServiceRequest([FC_RegimenOrder](StructureDefinition-fc-regimen-order.html))です。
+レジメンの定義は backend のマスタで、適用は `intent = plan` の ServiceRequest([FC_RegimenOrder](StructureDefinition-fc-regimen-order.html))です。
+
+#### レジメンの定義(PlanDefinition / ActivityDefinition)
+
+レジメン編集画面の「FHIR出力」は、マスタ 1 件を collection の Bundle(`regimen-{レジメンコード}.json`)として書き出します。先頭が PlanDefinition、続いて薬剤ごとの ActivityDefinition です。上流サーバーには保存しません。
+
+<div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
+  PD["PlanDefinition&lt;br/&gt;regimen"]
+  AD["ActivityDefinition&lt;br/&gt;drug"]
+  PD -- "action.action.action.definitionCanonical" --> AD
+  SR["ServiceRequest&lt;br/&gt;regimen order"]:::ext
+  SR -. "instantiatesUri = url" .-> PD
+  classDef ext stroke-dasharray: 5 5
+</code></pre></div>
+
+<table class="grid" style="clear: both;">
+<thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
+<tbody>
+<tr><td style="white-space: nowrap;"><b>PlanDefinition</b> レジメン</td><td><a href="StructureDefinition-fc-regimen-plan-definition.html">FC_RegimenPlanDefinition</a></td><td></td><td><code>url</code> = <code>http://fhir-client.local/regimen/{code}</code>(適用の <code>instantiatesUri</code> と同じ)<br><code>identifier</code> = レジメンコード(<code>regimen</code>)<br><code>status</code> = draft(下書き)/ active(承認済)/ retired(廃止)<br><code>useContext</code> = 適応疾患・診療科・実施区分<br><code>goal.description</code> = 治療目的<br><code>extension</code>: regimen-emetic-risk / regimen-lab-criterion / regimen-dose-reduction-criteria / regimen-discontinuation-criteria / regimen-adverse-event</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">└ </span><code>action</code> 1 クール</td><td></td><td></td><td><code>timingTiming.repeat</code>: <code>count</code> = 予定クール数、<code>duration</code> = 投与期間、<code>period</code> = 1 クールの日数</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">  └ </span><code>action</code> 投与ステップ</td><td></td><td></td><td>注射の RP(混注)に相当。<code>prefix</code> = 投与順、<code>extension</code> = timing-daysOfCycle(投与日)<br>内服は <code>timingTiming.repeat.boundsDuration</code> = 各投与日からの日数</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">    └ </span><code>action</code> 薬剤</td><td></td><td><span style="white-space: nowrap;"><code>definitionCanonical</code>&nbsp;→&nbsp;ActivityDefinition</span></td><td><code>code</code> = 薬剤の種類(<code>regimen-drug-role</code>)</td></tr>
+<tr><td style="white-space: nowrap;"><b>ActivityDefinition</b> 薬剤</td><td><a href="StructureDefinition-fc-regimen-activity-definition.html">FC_RegimenActivityDefinition</a></td><td></td><td><code>kind</code> = MedicationRequest<br><code>productCodeableConcept</code> = medicine-code + YJ コード<br><code>dosage</code> = 用法(注射の経路・手技・ライン・点滴時間、内服の用法)<br><code>dosage.doseAndRate[0]</code> = 算出基準(<code>type</code>)と基準量(注射は <code>doseQuantity</code>、内服は 1 日量の <code>rateRatio</code>)<br><code>dosage.maxDosePer*</code> = 上限量</td></tr>
+</tbody>
+</table>
+
+- 基準量は体格から計算する前の値です(体表面積あたり mg/m2、体重あたり mg/kg、AUC は目標 AUC(mg.min/mL)、固定量・製剤単位はそのままの単位)。投与量を出す式は持ちません。
+- 検査基準は検査項目(`jlac11-analyte` の分析物 5 桁。CCr のような計算値は text だけ)と下限・上限です。
+- 承認者と内部の備考は持ちません。
+
+#### レジメン適用(ServiceRequest)
+
 
 - `code` = レジメンコード(`regimen`)、`identifier` = `regimen-instance`、`instantiatesUri` = `http://fhir-client.local/regimen/{code}`、`occurrenceDateTime` = 第 1 サイクル Day 1。
 - `regimen` 拡張にサイクル日数・治療日数・予定サイクル数(任意。無ければ継続)・体表面積・身長・体重と、中止・完了の記録。体表面積・身長・体重と入外区分は直近に登録したクールの値で、クールを追加登録したときに変わっていれば同じ transaction でヘッダを書き換えます(ヘッダの PUT は Bundle の末尾)。
@@ -183,4 +214,5 @@
 - 特定抗菌薬: [届出の通知](Task-example-antimicrobial-notification-task.html) / [警告の確認の来歴](Provenance-example-advisory-override-provenance.html)
 - 処方監査: [監査済・介入あり](Task-example-rx-verification-task.html)
 - [持参薬](MedicationStatement-example-brought-medication.html) / [鑑別 Task](Task-example-brought-med-review-task.html)
+- [レジメンの定義](PlanDefinition-regimen-900003.html) / [注射の薬剤](ActivityDefinition-regimen-900003-s2-d2.html) / [内服の薬剤](ActivityDefinition-regimen-900003-s3-d1.html)
 - [レジメン適用](ServiceRequest-example-regimen-order.html) / [投与可否](Task-example-regimen-decision-task.html) / [有害事象](Observation-example-adverse-event-observation.html)

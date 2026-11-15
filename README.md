@@ -85,7 +85,7 @@ Java 17 以上・jekyll・sushi がある環境では `./_build.sh` を直接実
 
 ビルドが失敗するのは SUSHI のエラーと IG Publisher の異常終了だけで、IG Publisher の QA のエラー・警告では失敗しません。
 QA に残るエラーは、処方・注射ヘッダの prr-1、jpfhir-terminology に無い MEDIS コード、
-テンプレートの questionnaire-itemControl の system、様式テンプレートの Questionnaire の url の形、院内マスタ由来コードへの narrative リンク、
+テンプレートの questionnaire-itemControl の system、様式テンプレートの Questionnaire の url の形、レジメンの PlanDefinition の url の形(適用の instantiatesUri と同じ `http://fhir-client.local/regimen/{code}` で、canonical/PlanDefinition/{id} の形にならない)、院内マスタ由来コードへの narrative リンク、
 病理の検体個数の UCUM 注釈コード `{piece}`(用語サーバー無しの検証では未知のコードになり、それに続いて検体のプロファイルとの一致も失敗と出る)だけです。
 
 ## 書き方の規約

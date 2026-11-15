@@ -20,7 +20,7 @@ Extension: InjectionUsageType
 Id: injection-usage-type
 Title: "投与形態(点滴 / ワンショット)"
 Description: "投与形態(点滴 / ワンショット)。"
-Context: MedicationRequest.dosageInstruction
+Context: MedicationRequest.dosageInstruction, ActivityDefinition.dosage
 * insert FCMeta
 * value[x] only CodeableConcept
 * valueCodeableConcept from InjectionUsageTypeVS (required)

@@ -264,7 +264,7 @@ Profile: FC_RegimenOrder
 Parent: ServiceRequest
 Id: fc-regimen-order
 Title: "化学療法レジメン適用"
-Description: """レジメンの適用(コース全体)を表す ServiceRequest。レジメンの定義は backend のマスタで、PlanDefinition は無い。
+Description: """レジメンの適用(コース全体)を表す ServiceRequest。レジメンの定義は backend のマスタで、上流サーバーに PlanDefinition は無い(定義の書き出しは [FC_RegimenPlanDefinition](StructureDefinition-fc-regimen-plan-definition.html))。
 
 - **intent = plan**。status: active / on-hold / revoked(中止)/ completed。
 - category = chemo-regimen + 入院・外来区分。code = レジメンコード(regimen)。identifier = regimen-instance(uuid)。instantiatesUri = `http://fhir-client.local/regimen/{code}`。
