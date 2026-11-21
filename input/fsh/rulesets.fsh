@@ -35,3 +35,10 @@ RuleSet: FollowUpExtension
 * extension[recommendation] ^short = "推奨の内容"
 * extension[due].value[x] only date
 * extension[due] ^short = "期限"
+
+// 入院・外来区分の category スライス。Encounter.class と同じ HL7 v3 ActCode の IMP(入院)/ AMB(外来)。
+RuleSet: CareSettingSlice
+* category[setting] from FCCareSettingVS (required)
+* category[setting] ^short = "入院・外来区分(v3-ActCode の IMP 入院 / AMB 外来)"
+* category[setting].coding 1..1
+* category[setting].coding.system = "http://terminology.hl7.org/CodeSystem/v3-ActCode"

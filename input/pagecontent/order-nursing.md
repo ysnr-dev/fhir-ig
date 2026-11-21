@@ -19,7 +19,7 @@
 </tbody>
 </table>
 
-- `category` は nursing + inpatient(常に入院)。`encounter` = 入院 Encounter(入院中でない患者にオーダーセット・パスから適用したときは付かない)。
+- `category` は nursing + `IMP`(常に入院)。`encounter` = 入院 Encounter(入院中でない患者にオーダーセット・パスから適用したときは付かない)。
 - `occurrenceDateTime` = 開始日、`nursing-order-end` = 終了日、`nursing-order-schedule` = 頻度(付いていない指示は随時)。
 - 記録は 1 回のラウンドで入力した Observation / Procedure を identifier(`nursing-perform-entry`)の uuid で束ねます。
 - 看護観察の Observation は `category[0]` が order-type#nursing だけで、code に MEDIS の coding と、対応があれば LOINC のバイタルコードを添えます。値は Quantity(LOINC 対応のバイタルだけ UCUM、他は unit 文字列のみ)/ CodeableConcept(`nursing-observation-result`)/ component / string。マスタに無い自由記載の指示の記録は code.text と valueString だけです。

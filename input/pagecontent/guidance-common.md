@@ -23,7 +23,7 @@ fhir-client は FHIR R4 の JSON をフロントエンドで組み立て、backe
 `ServiceRequest.category` は次の順で並べます。上流サーバーは ServiceRequest の category をすべての coding で索引しますが、実施記録(Procedure)は先頭しか索引しないため、どちらも種別を先頭に置く順序に揃えています。
 
 1. オーダー種別(`http://fhir-client.local/CodeSystem/order-type`)。処方は `prescription`。
-2. 入院・外来区分(`prescription-setting`)。
+2. 入院・外来区分。`Encounter.class` と同じ `v3-ActCode` の `IMP`(入院)/ `AMB`(外来)。
 3. 処方区分(`prescription-category`)、注射区分(`injection-category`)など部門固有の区分。
 
 実施記録の `Procedure.category.coding` も先頭がオーダー種別です。

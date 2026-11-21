@@ -36,16 +36,3 @@ Title: "検体検査結果項目(院内マスタ)"
 Description: "code = 院内マスタ lab_result_items.result_item_code。結果 Observation.code.coding の先頭。"
 * insert MasterCS
 
-CodeSystem: LabResultSettingCS
-Id: lab-result-setting
-Title: "検査報告の入院・外来区分"
-Description: "検体検査・細菌検査・病理・放射線の DiagnosticReport.category に付ける入院・外来区分。"
-* insert EnumCS
-* #inpatient "入院"
-* #outpatient "外来"
-
-ValueSet: LabResultSettingVS
-Id: lab-result-setting-vs
-Title: "検査報告の入院・外来区分 ValueSet"
-Description: "検査報告の入院・外来区分 ValueSet。"
-* insert AllOf(LabResultSettingCS)

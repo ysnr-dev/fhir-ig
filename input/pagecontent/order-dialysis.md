@@ -73,7 +73,7 @@
 
 - Task の状態: requested 依頼済 / accepted 実施中 / on-hold 中断 / completed 終了 / cancelled 中止。日々の実施では Task を変えません。
 - 終了は、Task を completed にする transaction に、オーダーの `dialysis-order-end` の書き込みと終了日の翌日以降の予約の取り消しを入れます。中止はオーダーを revoked にして当日以降の予約を取り消します。中断は `statusReason.text` = 「中断 {開始日}〜{再開予定日}」で、その期間(再開予定日が無ければ中断開始日以降すべて)の予約を取り消し、オーダーの期間は触りません。
-- 退院では、入院(`category[setting]` = inpatient)の透析オーダーに退院日を終了日として書き、退院日の翌日以降の予約を取り消します。外来の維持透析は触りません。
+- 退院では、入院(`category[setting]` = `IMP`)の透析オーダーに退院日を終了日として書き、退院日の翌日以降の予約を取り消します。外来の維持透析は触りません。
 
 ### 透析室・ベッド・予約
 

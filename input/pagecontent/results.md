@@ -11,7 +11,7 @@
 | 内視鏡 所見 | [FC_EndoscopyDiagnosticReport](StructureDefinition-fc-endoscopy-diagnostic-report.html) | order-type#endoscopy + v2-0074#OTH + 入院・外来区分 | LOINC 18751-8 | preliminary / final / amended |
 | 病理診断 | [FC_PathoDiagnosticReport](StructureDefinition-fc-patho-diagnostic-report.html) | v2-0074#SP または #CP + 入院・外来区分 | LOINC 11526-1 | registered 下書き / preliminary / final / amended 訂正 / appended 追加 |
 
-- 入院・外来区分は `lab-result-setting`(inpatient / outpatient)。
+- 入院・外来区分は `v3-ActCode` の `IMP`(入院)/ `AMB`(外来)。オーダーと同じコード。
 - 依頼科は `order-department` 拡張。
 - 確定した報告を編集保存すると status が corrected(検体検査)/ amended(読影・生理検査・内視鏡)に遷移します。病理は amended 訂正報告か appended 追加報告を選びます。
 - 中間報告(preliminary)・下書き(registered)でない報告で依頼医宛の `result-review` 通知が作られ、確認すると結果確認の Provenance(verifier + signature)が付きます。オーダーに紐付かない結果の通知は宛先(owner)を持ちません。

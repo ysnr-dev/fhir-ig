@@ -7,7 +7,7 @@ Title: "検体検査 報告の例"
 Description: "検体検査 報告の例"
 * status = #final
 * category[kind] = $v2-0074#LAB "Laboratory"
-* category[setting] = $lab-result-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = $loinc#11502-2 "Laboratory report"
 * code.text = "臨床検査結果"
 * subject = Reference(Patient/example-patient)
@@ -69,7 +69,7 @@ Title: "細菌検査 報告の例"
 Description: "細菌検査 報告の例"
 * status = #final
 * category[kind] = $v2-0074#MB "Microbiology"
-* category[setting] = $lab-result-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = $loinc#18725-2 "Microbiology studies (set)"
 * code.text = "細菌検査結果"
 * subject = Reference(Patient/example-patient)
@@ -156,7 +156,7 @@ Description: "放射線 読影レポートの例"
 * status = #final
 * category[loinc] = $loinc#LP29684-5 "Radiology"
 * category[kind] = $v2-0074#RAD "Radiology"
-* category[setting] = $lab-result-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code.coding = $JP_DocumentCodes#18748-4 "画像検査報告書"
 * code.text = "胸部 CT"
 * subject = Reference(Patient/example-patient)
@@ -194,7 +194,7 @@ Description: "生理検査 所見レポートの例"
 * status = #final
 * category[orderType] = $order-type#physio "生理検査"
 * category[kind] = $v2-0074#OTH "Other"
-* category[setting] = $lab-result-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code.coding = http://fhir-client.local/CodeSystem/exam-report#physio "生理検査報告書"
 * code.text = "12 誘導心電図"
 * subject = Reference(Patient/example-patient)
@@ -229,7 +229,7 @@ Description: "内視鏡 所見レポートの例"
 * status = #final
 * category[orderType] = $order-type#endoscopy "内視鏡"
 * category[kind] = $v2-0074#OTH "Other"
-* category[setting] = $lab-result-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code.coding = $loinc#18751-8 "Endoscopy study"
 * code.text = "上部消化管内視鏡"
 * subject = Reference(Patient/example-patient)
@@ -276,7 +276,7 @@ Title: "病理診断レポートの例"
 Description: "病理診断レポートの例"
 * status = #final
 * category[kind] = $v2-0074#SP "Surgical Pathology"
-* category[setting] = $lab-result-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code = $loinc#11526-1 "Pathology study"
 * code.text = "病理診断レポート"
 * subject = Reference(Patient/example-patient)

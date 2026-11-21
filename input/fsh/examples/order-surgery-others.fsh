@@ -22,7 +22,7 @@ Description: "手術オーダー ヘッダの例"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#surgery "手術"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-01T15:00:00+09:00"
@@ -74,7 +74,7 @@ Description: "リハビリオーダーの例"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#rehab "リハビリ"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/rehab-disease-category#musculoskeletal "運動器リハビリテーション"
 * orderDetail[0] = http://fhir-client.local/CodeSystem/rehab-therapy-type#pt "理学療法(PT)"
 * orderDetail[1] = http://fhir-client.local/CodeSystem/rehab-therapy-type#ot "作業療法(OT)"
@@ -100,7 +100,7 @@ Description: "他科依頼の例"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#consult "他科依頼"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/consult-request-type#consult "診察依頼"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
@@ -118,7 +118,7 @@ Description: "看護指示の例(観察)"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#nursing "看護指示"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code.coding[nursingObservation] = $medis-nursing-observation#31000525 "努力呼吸"
 * code.text = "努力呼吸"
 * subject = Reference(Patient/example-patient)
@@ -145,7 +145,7 @@ Description: "看護指示の例(行為)"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#nursing "看護指示"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code.coding[nursingAction] = $medis-nursing-action#A001B001C008D005 "日常生活ケア・清潔ケア・清拭・全身"
 * code.coding[nursingActionNumber] = $medis-nursing-action-oid#11000026 "日常生活ケア・清潔ケア・清拭・全身"
 * code.text = "全身清拭"
@@ -166,7 +166,7 @@ Description: "看護指示の例(看護計画の行から展開。reasonReferenc
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#nursing "看護指示"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code.coding[nursingAction] = $medis-nursing-action#A001B006C051D031 "低床ベッドへ交換"
 * code.coding[nursingActionNumber] = $medis-nursing-action-oid#12000956 "低床ベッドへ交換"
 * code.text = "低床ベッドへ交換する"
@@ -190,7 +190,7 @@ Description: "食事オーダーの例"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#meal "食事"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/meal-type#DM1600 "糖尿病食 1600kcal"
 * orderDetail[staple][0] = http://fhir-client.local/CodeSystem/meal-staple-food#RICE "米飯"
 * orderDetail[staple][0].extension[timing].valueCode = #breakfast
@@ -213,7 +213,7 @@ Description: "術後食上げ(5 段階)の 2 段階目。前の段階からの�
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#meal "食事"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/meal-type#A00125 "三分粥食800kcal"
 * code.text = "三分粥食800kcal"
 * orderDetail[staple][0] = http://fhir-client.local/CodeSystem/meal-staple-food#105AN "三分粥"
@@ -249,7 +249,7 @@ Description: "輸血オーダー ヘッダの例"
 * intent = #order
 * priority = #urgent
 * category[orderType] = $order-type#transfusion "輸血"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/transfusion-test-type#crossmatch "交差適合試験"
 * code.text = "交差適合試験"
 * subject = Reference(Patient/example-patient)
@@ -296,7 +296,7 @@ Description: "栄養指導オーダーの例"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#nutrition-guidance "栄養指導"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code = http://fhir-client.local/CodeSystem/nutrition-guidance-format#individual "個別指導"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
@@ -318,7 +318,7 @@ Description: "服薬指導オーダーの例(入院・終了日あり)"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#medication-guidance "服薬指導"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/medication-guidance-kind#inpatient "服薬指導"
 * code.text = "服薬指導"
 * orderDetail[0] = http://fhir-client.local/CodeSystem/medication-guidance-condition#high-risk "ハイリスク薬"
@@ -343,7 +343,7 @@ Description: "外来で特定疾患療養管理料を算定した記録。登録
 * status = #completed
 * intent = #order
 * category[orderType] = $order-type#medical-management "指導・管理料"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code.text = "特定疾患療養管理料"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
@@ -362,7 +362,7 @@ Description: "文書作成で生活習慣病療養計画書を作るのと同じ
 * status = #completed
 * intent = #order
 * category[orderType] = $order-type#medical-management "指導・管理料"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code.text = "生活習慣病管理料１（糖尿病）"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)

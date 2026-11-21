@@ -21,7 +21,7 @@
 
 ### オーダー
 
-- `category` は meal + inpatient。`encounter` = 入院 Encounter(入院中でない患者にオーダーセット・パスから適用したときは付かない)。
+- `category` は meal + `IMP`(常に入院)。`encounter` = 入院 Encounter(入院中でない患者にオーダーセット・パスから適用したときは付かない)。
 - `occurrenceDateTime` = 開始日時(朝 08:00 / 昼 12:00 / 夕 18:00)、`meal-order-end` = 終了日時。
 - 欠食(1 食だけ出さない)は `meal-skipped-timing`(朝 / 昼 / 夕、最大 3 件)。`meal-fasting-reason`(絶食(NPO)/ 手術絶食 / 検査絶食 / 外泊 / 退院 / その他)は欠食と、食止めの食種で出したオーダーの理由です。塩分制限は `meal-salt-limit`(g)。
 - 変更・再開・外泊食止めのつながりは `meal-order-link`(kind = start / change / resume / leave-fasting、source = 元のオーダー、leave = 入院の `encounter-leave.id`)。終了理由は `meal-order-end-reason`(reason = change / discharge-plan / discharge / leave、previousEnd = 変更前の終了)。

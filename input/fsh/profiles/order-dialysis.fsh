@@ -13,7 +13,7 @@ Description: """透析(血液浄化)の指示。明細 ServiceRequest は無い�
 - dialysis-prescription = 透析条件(透析時間・QB・QD・血液浄化器・抗凝固薬・液・バスキュラーアクセス・穿刺針)。1 回の透析の属性なので明細にしない。
 - 条件の変更は同じオーダーの更新(PUT)で行い、展開済みの予約の basedOn はそのまま。ドライウェイトは患者の状態値として Observation に持ち、オーダーには持たない。
 - 部門一覧の「終了」は Task を completed にし、同じ transaction で dialysis-order-end を書き、終了日の翌日以降の予約を取り消す。「中止」は Task を cancelled にし、オーダーを revoked にして当日以降の予約を取り消す。
-- 退院では、入院(category[setting] = inpatient)の透析オーダーに退院日を終了日として書き、退院日の翌日以降の予約を取り消す。外来の維持透析は入院・退院をまたいで続くので触らない。"""
+- 退院では、入院(category[setting] = IMP)の透析オーダーに退院日を終了日として書き、退院日の翌日以降の予約を取り消す。外来の維持透析は入院・退院をまたいで続くので触らない。"""
 * category[orderType] = $order-type#dialysis "透析"
 * code 1..1 MS
 * code from DialysisModalityVS (required)

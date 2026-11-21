@@ -11,7 +11,7 @@ Description: "細菌検査オーダー ヘッダの例"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#micro "細菌検査"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-01T09:00:00+09:00"
@@ -77,7 +77,7 @@ Description: "放射線検査オーダー ヘッダの例"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#rad "放射線検査"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-01T09:30:00+09:00"
@@ -122,7 +122,7 @@ Description: "放射線治療処方の例"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#radiotherapy "放射線治療"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code = http://fhir-client.local/CodeSystem/radiotherapy-order#course-prescription "放射線治療処方"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
@@ -164,7 +164,7 @@ Description: "内視鏡オーダー ヘッダの例"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#endoscopy "内視鏡"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-01T09:40:00+09:00"
@@ -200,7 +200,7 @@ Description: "生理検査オーダー ヘッダの例"
 * intent = #order
 * priority = #urgent
 * category[orderType] = $order-type#physio "生理検査"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-01T09:45:00+09:00"
@@ -233,7 +233,7 @@ Description: "処置オーダー ヘッダの例"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#treatment "処置"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * authoredOn = "2026-04-02T08:00:00+09:00"
@@ -267,7 +267,7 @@ Description: "病理検査オーダー ヘッダの例"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#pathology "病理検査"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code = http://fhir-client.local/CodeSystem/jahis-patho-exam-category#N000 "組織診"
 * code.text = "組織診"
 * identifier[0].system = "http://fhir-client.local/IdSystem/patho-accession-number"

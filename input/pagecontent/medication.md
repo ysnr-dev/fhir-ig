@@ -33,7 +33,7 @@
 
 #### 区分
 
-- 入院・外来区分(`prescription-setting`)と処方区分(`prescription-category`: 入院は 定期 / 継続 / 臨時 / 退院 / 緊急、外来は 院外 / 院内、持参薬の継続は 持参)。
+- 入院・外来区分(`v3-ActCode` の `IMP` 入院 / `AMB` 外来)と処方区分(`prescription-category`: 入院は 定期 / 継続 / 臨時 / 退院 / 緊急、外来は 院外 / 院内、持参薬の継続は 持参)。
 - `authoredOn` = 処方日(交付日)、`occurrenceDateTime` = 投与開始日。定期処方は処方日と投与開始日が一致しないのが普通です。
 
 #### 薬剤行(MedicationRequest)

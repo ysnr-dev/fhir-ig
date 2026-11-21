@@ -1,9 +1,7 @@
 // ---- 自 IG(fhir-client) ----
 Alias: $order-type = http://fhir-client.local/CodeSystem/order-type
-Alias: $prescription-setting = http://fhir-client.local/CodeSystem/prescription-setting
 Alias: $prescription-category = http://fhir-client.local/CodeSystem/prescription-category
 Alias: $task-code = http://fhir-client.local/CodeSystem/task-code
-Alias: $lab-result-setting = http://fhir-client.local/CodeSystem/lab-result-setting
 Alias: $lab-item-abbreviation = http://fhir-client.local/CodeSystem/lab-item-abbreviation
 Alias: $jj1017-laterality = http://fhir-client.local/CodeSystem/jj1017-laterality
 Alias: $ssmix2-department = http://fhir-client.local/CodeSystem/ssmix2-department-code

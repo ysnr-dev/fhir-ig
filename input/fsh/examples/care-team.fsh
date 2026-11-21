@@ -24,7 +24,7 @@ Description: "チーム依頼の例(回診記録 1 件を書いた介入中の�
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#team-request "チーム依頼"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/care-team-kind#nst "栄養サポート(NST)"
 * code.text = "栄養サポート(NST)"
 * subject = Reference(Patient/example-patient)

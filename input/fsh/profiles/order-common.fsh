@@ -93,9 +93,7 @@ Description: """各部門オーダーのヘッダ ServiceRequest の共通形。
 * category[orderType] from OrderTypeVS (required)
 * category[orderType].coding 1..1
 * category[orderType].coding.system = "http://fhir-client.local/CodeSystem/order-type"
-* category[setting] from PrescriptionSettingVS (required)
-* category[setting].coding 1..1
-* category[setting].coding.system = "http://fhir-client.local/CodeSystem/prescription-setting"
+* insert CareSettingSlice
 * insert OrderHeaderCommonRules
 
 Profile: FC_OrderItem

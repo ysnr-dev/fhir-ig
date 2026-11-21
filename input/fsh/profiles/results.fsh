@@ -9,7 +9,7 @@ Title: "検体検査 報告"
 Description: """検体検査の結果報告。
 
 - status: preliminary 中間報告 / final 最終報告 / corrected 訂正報告(final / corrected の報告を編集保存すると必ず corrected)。
-- category[0] = v2-0074#LAB、category[1] = 入院・外来区分(lab-result-setting)。code = LOINC 11502-2(text 臨床検査結果)。
+- category[0] = v2-0074#LAB、category[1] = 入院・外来区分(v3-ActCode の IMP / AMB)。code = LOINC 11502-2(text 臨床検査結果)。
 - effectiveDateTime = 検体日(日付のみ)、issued = 保存日時。performer = 自院 Organization と入力者 Practitioner。
 - basedOn = オーダーのヘッダ(オーダーに紐付けずに登録・取込した結果では持たない)、specimen[] = 検体ラベルの Specimen(または結果入力で作った Specimen)、result[] = 項目ごとの Observation。conclusion、order-department。
 - パニック値があれば報告区分に関係なく lab-panic 通知が作られる。preliminary でない報告では result-review 通知が作られるが、lab-panic 通知が未対応の間は作らない(FC_ResultReviewTask 参照)。"""
@@ -25,7 +25,7 @@ Description: """検体検査の結果報告。
     kind 1..1 and
     setting 1..1
 * category[kind] = $v2-0074#LAB
-* category[setting] from LabResultSettingVS (required)
+* insert CareSettingSlice
 * code = $loinc#11502-2
 * effective[x] only dateTime
 * effective[x] 1..1
@@ -98,7 +98,7 @@ Description: "細菌検査の結果報告。category = v2-0074#MB + 入院・外
     kind 1..1 and
     setting 1..1
 * category[kind] = $v2-0074#MB
-* category[setting] from LabResultSettingVS (required)
+* insert CareSettingSlice
 * code = $loinc#18725-2
 * effective[x] only dateTime
 * basedOn 0..1 MS
@@ -223,7 +223,7 @@ Description: """読影レポート。
     setting 1..1
 * category[loinc] = $loinc#LP29684-5
 * category[kind] = $v2-0074#RAD
-* category[setting] from LabResultSettingVS (required)
+* insert CareSettingSlice
 * code.coding 1..1
 * code.coding = $JP_DocumentCodes#18748-4
 * effective[x] only dateTime
@@ -293,7 +293,7 @@ Description: """生理検査の所見レポート。読影レポート(FC_RadDia
     setting 1..1
 * category[orderType] = $order-type#physio
 * category[kind] = $v2-0074#OTH
-* category[setting] from LabResultSettingVS (required)
+* insert CareSettingSlice
 * code.coding 1..1
 * code.coding = http://fhir-client.local/CodeSystem/exam-report#physio
 * effective[x] only dateTime
@@ -349,7 +349,7 @@ Description: """内視鏡の所見レポート。読影レポート(FC_RadDiagno
     setting 1..1
 * category[orderType] = $order-type#endoscopy
 * category[kind] = $v2-0074#OTH
-* category[setting] from LabResultSettingVS (required)
+* insert CareSettingSlice
 * code = $loinc#18751-8
 * code.coding 1..1
 * effective[x] only dateTime
@@ -426,7 +426,7 @@ Description: """病理診断レポート。JAHIS 病理診断レポート構造�
     kind 1..1 and
     setting 1..1
 * category[kind] from FCPathoReportCategoryVS (required)
-* category[setting] from LabResultSettingVS (required)
+* insert CareSettingSlice
 * status from FCPathoReportStatusVS (required)
 * code = $loinc#11526-1
 * effective[x] only dateTime

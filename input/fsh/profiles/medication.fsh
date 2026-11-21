@@ -22,7 +22,7 @@ Id: fc-prescription-order
 Title: "処方オーダー ヘッダ"
 Description: """処方のヘッダ ServiceRequest。
 
-- category は prescription + 入院・外来区分(prescription-setting)+ 処方区分(prescription-category)。
+- category は prescription + 入院・外来区分(v3-ActCode の IMP / AMB)+ 処方区分(prescription-category)。
 - authoredOn = 処方日(交付日)、occurrenceDateTime = 投与開始日。
 - orderDetail は薬剤行ごとに 1 件(text = \"RP{n}-{m}\"、prescription-medication-request 拡張で MedicationRequest を指す)。
 - encounter は入院処方のみ。
@@ -285,9 +285,7 @@ Description: """レジメンの適用(コース全体)を表す ServiceRequest�
     orderType 1..1 MS and
     setting 1..1 MS
 * category[orderType] = $order-type#chemo-regimen "化学療法"
-* category[setting] from PrescriptionSettingVS (required)
-* category[setting].coding 1..1
-* category[setting].coding.system = "http://fhir-client.local/CodeSystem/prescription-setting"
+* insert CareSettingSlice
 * code 1..1 MS
 * code.coding 1..1
 * code.coding.system = "http://fhir-client.local/CodeSystem/regimen"

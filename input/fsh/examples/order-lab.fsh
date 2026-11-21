@@ -7,7 +7,7 @@ Description: "検体検査オーダー ヘッダの例"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#lab "検体検査"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
 * requester.display = "山田 一郎"

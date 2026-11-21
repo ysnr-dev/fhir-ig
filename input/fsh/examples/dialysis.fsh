@@ -10,7 +10,7 @@ Description: "月水金の午前に HD を行う外来の維持透析。透析�
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#dialysis "透析"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code = DialysisModalityCS#hd "血液透析(HD)"
 * code.text = "血液透析(HD)"
 * subject = Reference(Patient/example-patient)
@@ -55,7 +55,7 @@ Description: "ICU のベッドサイドで行う CHDF。dialysis-bedside を持�
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#dialysis "透析"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = DialysisModalityCS#chdf "持続的血液濾過透析(CHDF)"
 * code.text = "持続的血液濾過透析(CHDF)"
 * subject = Reference(Patient/example-patient)

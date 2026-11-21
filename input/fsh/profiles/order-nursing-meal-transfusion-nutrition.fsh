@@ -6,7 +6,7 @@ Id: fc-nursing-order
 Title: "看護指示"
 Description: """看護指示。指示 1 行ごとに 1 件の ServiceRequest で、ヘッダ・明細の区別は無い。
 
-- category は nursing + inpatient(常に入院)。encounter = 入院(入院中でない患者にオーダーセット・パスから適用したときは付かない)。
+- category は nursing + IMP(常に入院)。encounter = 入院(入院中でない患者にオーダーセット・パスから適用したときは付かない)。
 - code は MEDIS 看護実践用語標準マスタ(看護行為: master-nursingAction-16digits + urn:oid:1.2.392.200119.4.704 の 8 桁管理番号、看護観察: master-nursingObservationKeyCode)、または text のみ。
 - 同時に入力した指示は requisition(nursing-order-requisition)の uuid で束ねる。
 - occurrenceDateTime = 開始日、nursing-order-end = 終了日、nursing-order-schedule = 頻度(Timing)。orderDetail[0].text = 条件。
@@ -14,7 +14,7 @@ Description: """看護指示。指示 1 行ごとに 1 件の ServiceRequest で
 - 看護計画の行から展開した指示は nursing-care-plan-activity(plan = 看護計画、activity = 行の id)を持ち、reasonReference = 看護問題(FC_NursingProblem)。看護師が自分で出すので Task は最初から accepted(owner = 出した看護師)で作る。"""
 * category[orderType] = $order-type#nursing "看護指示"
 * category[setting] 1..1
-* category[setting] = $prescription-setting#inpatient
+* category[setting] = $v3-ActCode#IMP
 * encounter 0..1 MS
 * encounter only Reference(FC_InpatientEncounter)
 * code 1..1 MS
@@ -45,7 +45,7 @@ Id: fc-meal-order
 Title: "食事オーダー"
 Description: """食事オーダー。明細 ServiceRequest も Task も無い。
 
-- category は meal + inpatient。encounter = 入院(入院中でない患者にオーダーセット・パスから適用したときは付かない)。status は常に active で、取消はリソースを削除する。
+- category は meal + IMP(常に入院)。encounter = 入院(入院中でない患者にオーダーセット・パスから適用したときは付かない)。status は常に active で、取消はリソースを削除する。
 - occurrenceDateTime = 開始日時(朝 08:00 / 昼 12:00 / 夕 18:00)、meal-order-end = 終了日時。
 - code = 食種(meal-type)。orderDetail = 主食(meal-staple-food)と副食の形態(meal-side-dish-form)で、それぞれ meal-timing 拡張で朝 / 昼 / 夕を持つ。
 - 欠食(1 食だけ出さない)は meal-skipped-timing(最大 3 件)。meal-fasting-reason は欠食と、食止めの食種で出したオーダーの理由。塩分制限は meal-salt-limit。
@@ -54,7 +54,7 @@ Description: """食事オーダー。明細 ServiceRequest も Task も無い。
 - supportingInfo = オーダーを出した時点の有効な食物アレルギー(AllergyIntolerance、display に名称)。SS-MIX2 の AL1 にあたる。"""
 * category[orderType] = $order-type#meal "食事"
 * category[setting] 1..1
-* category[setting] = $prescription-setting#inpatient
+* category[setting] = $v3-ActCode#IMP
 * encounter 0..1 MS
 * encounter only Reference(FC_InpatientEncounter)
 * code 1..1 MS

@@ -28,7 +28,7 @@ Description: "細胞診のオーダー。"
 * intent = #order
 * priority = #routine
 * category[orderType] = $order-type#pathology "病理検査"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = http://fhir-client.local/CodeSystem/jahis-patho-exam-category#N004 "細胞診"
 * code.text = "細胞診"
 * identifier[0].system = "http://fhir-client.local/IdSystem/patho-accession-number"
@@ -77,7 +77,7 @@ Title: "病理診断レポートの例(細胞診の追加報告)"
 Description: "確定後に追加報告(appended)で直した細胞診レポート。診断医 2 名、重要度 = 悪性、フォロー推奨あり。"
 * status = #appended
 * category[kind] = $v2-0074#CP "Cytopathology"
-* category[setting] = $lab-result-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * code = $loinc#11526-1 "Pathology study"
 * code.text = "病理診断レポート"
 * subject = Reference(Patient/example-patient)

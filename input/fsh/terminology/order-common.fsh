@@ -37,19 +37,13 @@ Title: "オーダー種別 ValueSet"
 Description: "オーダー種別 ValueSet。"
 * insert AllOf(OrderTypeCS)
 
-CodeSystem: PrescriptionSettingCS
-Id: prescription-setting
+ValueSet: FCCareSettingVS
+Id: fc-care-setting-vs
 Title: "入院・外来区分"
-Description: "オーダーの入院・外来区分。ServiceRequest.category の 2 番目に置く。食事・看護指示は常に inpatient。"
-* insert EnumCS
-* #inpatient "入院"
-* #outpatient "外来"
-
-ValueSet: PrescriptionSettingVS
-Id: prescription-setting-vs
-Title: "入院・外来区分 ValueSet"
-Description: "入院・外来区分 ValueSet。"
-* insert AllOf(PrescriptionSettingCS)
+Description: "オーダーヘッダ(ServiceRequest)と報告(DiagnosticReport)の category に置く入院・外来区分。Encounter.class と同じ v3-ActCode の IMP(入院)/ AMB(外来)。"
+* insert FCMeta
+* $v3-ActCode#IMP
+* $v3-ActCode#AMB
 
 CodeSystem: PrescriptionCategoryCS
 Id: prescription-category

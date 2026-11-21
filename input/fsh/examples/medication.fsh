@@ -8,7 +8,7 @@ Description: "処方オーダー ヘッダの例"
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#prescription "処方"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * category[prescriptionCategory] = $prescription-category#regular "定期"
 * subject = Reference(Patient/example-patient)
 * encounter = Reference(Encounter/example-encounter)
@@ -64,7 +64,7 @@ Description: "外来の院外処方。薬剤行に後発品変更不可と調剤
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#prescription "処方"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * category[prescriptionCategory] = $prescription-category#external "院外"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
@@ -182,7 +182,7 @@ Description: "注射オーダー(1 日分)の例(隔日のシリーズの初日)
 * status = #active
 * intent = #order
 * category[orderType] = $order-type#injection "注射"
-* category[setting] = $prescription-setting#inpatient "入院"
+* category[setting] = $v3-ActCode#IMP "inpatient encounter"
 * category[injectionCategory] = http://fhir-client.local/CodeSystem/injection-category#regular "定時"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
@@ -339,7 +339,7 @@ Description: "化学療法レジメン適用の例"
 * identifier[regimenInstance].value = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
 * instantiatesUri = "http://fhir-client.local/regimen/900001"
 * category[orderType] = $order-type#chemo-regimen "化学療法"
-* category[setting] = $prescription-setting#outpatient "外来"
+* category[setting] = $v3-ActCode#AMB "ambulatory"
 * code = http://fhir-client.local/CodeSystem/regimen#900001 "mFOLFOX6"
 * subject = Reference(Patient/example-patient)
 * requester = Reference(Practitioner/example-practitioner)
