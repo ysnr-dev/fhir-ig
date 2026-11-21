@@ -17,7 +17,7 @@
 <thead><tr><th>リソース</th><th>プロファイル</th><th>参照</th><th>主な要素・備考</th></tr></thead>
 <tbody>
 <tr><td style="white-space: nowrap;"><b>ServiceRequest</b> ヘッダ</td><td><a href="StructureDefinition-fc-prescription-order.html">FC_PrescriptionOrder</a></td><td></td><td><code>category</code> = prescription + 入院・外来区分 + 処方区分<br><code>orderDetail[]</code> = "RP{n}-{m}" + prescription-medication-request → MedicationRequest<br><code>extension</code>: prescription-dose-basis(1 回量で入力した処方だけ)</td></tr>
-<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationRequest</b> 薬剤行</td><td><a href="StructureDefinition-fc-prescription-medication-request.html">FC_PrescriptionMedicationRequest</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;ヘッダ</span></td><td><code>identifier</code> = RP 番号 + RP 内連番<br><code>dosageInstruction[0]</code> = 用法・用量・補足用法<br><code>dispenseRequest.expectedSupplyDuration</code> = 日数<br><code>dispenseRequest.extension</code> = 調剤指示<br><code>substitution</code> = 後発品変更不可</td></tr>
+<tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>MedicationRequest</b> 薬剤行</td><td><a href="StructureDefinition-fc-prescription-medication-request.html">FC_PrescriptionMedicationRequest</a></td><td><span style="white-space: nowrap;"><code>basedOn</code>&nbsp;→&nbsp;ヘッダ</span></td><td><code>identifier</code> = RP 番号 + RP 内連番<br><code>dosageInstruction[0]</code> = 用法・用量・補足用法<br><code>dispenseRequest.expectedSupplyDuration</code> = 日数<br><code>dispenseRequest.extension</code> = 調剤指示<br><code>substitution</code> = 後発品変更不可<br><code>extension</code>: promised-prescription(約束処方の構成薬)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-dispense</td><td><a href="StructureDefinition-fc-rx-dispense-task.html">FC_RxDispenseTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;ヘッダ</span></td><td>疑義照会の回答待ちは <code>on-hold</code></td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-inquiry</td><td><a href="StructureDefinition-fc-rx-inquiry-task.html">FC_RxInquiryTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;ヘッダ</span></td><td>疑義照会(処方医宛の通知)</td></tr>
 <tr><td style="white-space: nowrap;"><span style="white-space: pre; color: #888;">├ </span><b>Task</b> rx-verification</td><td><a href="StructureDefinition-fc-rx-verification-task.html">FC_RxVerificationTask</a></td><td><span style="white-space: nowrap;"><code>focus</code>&nbsp;→&nbsp;ヘッダ</span></td><td>処方監査(院内処方のみ)</td></tr>
@@ -51,7 +51,7 @@
 | 外用など(日数を持たないもの) | 全量 | 持たない |
 
 - 内服の 1 回量と 1 日量は、入力した方からもう一方を 1 日の服用回数(用法コード 4 桁目。`A` = 10 回 …)で換算し、小数第 3 位で丸めます。医師が 1 回量・1 日量のどちらで入れたかは、ヘッダの `prescription-dose-basis` 拡張(1 回量で入れた処方だけ `valueCode = single`)に残し、編集・DO で同じ区分のフォームを開くのに使います。量の形は区分によりません。
-- 量を力価(原薬量)で指示した行は `doseAndRate[0].type` = JP Core の力価区分(`http://jpfhir.jp/fhir/core/mhlw/CodeSystem/MedicationIngredientStrengthStrengthType`)`#2`「原薬量」で、単位は mg など力価の単位です。`type` の無い量は製剤量(薬価算定単位)として読みます。調剤の数量とレセコンへの数量は、投与量換算マスタ(backend)で製剤の数量に直します。
+- 量を力価(原薬量)で指示した行は `doseAndRate[0].type` = JP Core の力価区分(`http://jpfhir.jp/fhir/core/mhlw/CodeSystem/MedicationIngredientStrengthStrengthType`)`#2`「原薬量」で、単位は mg など力価の単位です。`type` の無い量は製剤量で、単位は薬価算定単位か、投与量換算マスタ(backend)に包装単位(湿布の枚・点眼の本など)の行がある薬ではその包装単位です。力価の量は、調剤の数量とレセコンへの数量を投与量換算マスタで製剤の数量に直します。包装単位の量は調剤もその単位のまま出し、レセコンへの数量だけを薬価算定単位に直します。
 - 調剤の数量は 1 日量 × 投与日数(頓用は 1 回量 × 回数)です。
 - `additionalInstruction[]` = JAMI 補足用法コード(`urn:oid:1.2.392.200250.2.2.20.22`: I 日数間隔 / W 曜日 / D 日付 / C 期間内回数、不均等投与 V)と用法コメント(text のみ)。
 - 頓用は用法コードの 3 桁目が 5 で、`asNeededBoolean = true`、`timing.repeat.count` = 回数。用法マスタに「頓服」区分はありません。
@@ -59,6 +59,7 @@
 - `dispenseRequest.extension` = 調剤指示(JP Core の `JP_MedicationRequest_DispenseRequest_InstructionForDispense`、`valueCodeableConcept` は JAMI 調剤方法コード `http://jami.jp/CodeSystem/DrugDispensePreparationMethod` の OP 一包化 / C 粉砕 / SP 別包化 / MX 混合)。RP 単位で選び、RP 内の全行に同じものを書きます。
 - `substitution` = 後発品変更不可。銘柄を指定した外来処方の行だけに付きます(一般名処方と入院処方には付きません)。`allowedCodeableConcept` = JP Core の変更可否コード `MedicationSubstitutionProhibittedCategory#1`「後発品変更不可」、`reason` = `substitution-not-allowed-reason`(medical-necessity 医療上必要 / patient-request 患者希望。処方箋の「変更不可」「患者希望」の列)。変更可なら `substitution` を持ちません。
 - 持参薬の継続から作った行は `supportingInformation` が MedicationStatement を指します。
+- 約束処方(院内で決めた薬剤の組み合わせと量に名前を付けたもの)は、構成薬をそれぞれ通常の薬剤行として同じ RP に並べ、各行に `promised-prescription` 拡張(`code` / `name` = 約束処方のコードと名称、`group` = RP 内の組の番号、`amount` = 約束処方としての量、`ratio` = 構成薬の量 ÷ 約束処方の量)を付けます。`amount` は入力区分によらず 1 日量(頓用は 1 回量、外用などは全量)です。請求・調剤・薬剤チェックは構成薬の行をそのまま読み、画面と処方箋は同じ組の連続する行を「約束処方名 + 内訳」にまとめて出します。混合する約束処方では、RP の調剤指示に MX 混合が入ります。
 
 #### 中止
 

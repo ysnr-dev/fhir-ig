@@ -20,6 +20,8 @@ Description: "処方オーダー ヘッダの例"
 * orderDetail[0].extension[medicationRequest].valueReference = Reference(MedicationRequest/example-prescription-medication-request)
 * orderDetail[1].text = "RP2-1"
 * orderDetail[1].extension[medicationRequest].valueReference = Reference(MedicationRequest/example-prescription-medication-request-supplementary)
+* orderDetail[2].text = "RP3-1"
+* orderDetail[2].extension[medicationRequest].valueReference = Reference(MedicationRequest/example-promised-prescription-medication-request)
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderWard].valueReference = Reference(Location/example-ward)
 * extension[doseBasis].valueCode = #single
@@ -139,6 +141,38 @@ Description: "不均等投与の行。各回の量は補足用法に持ち、量
 * dispenseRequest.expectedSupplyDuration = 14 'd' "日"
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderWard].valueReference = Reference(Location/example-ward)
+
+Instance: example-promised-prescription-medication-request
+InstanceOf: FC_PrescriptionMedicationRequest
+Usage: #example
+Title: "処方の薬剤行の例(約束処方の構成薬)"
+Description: "約束処方「保湿ステロイド混合軟膏」50ｇ の構成薬の 1 行。同じ RP の連番 2 には、もう 1 つの構成薬(リンデロン－ＶＧ軟膏 25ｇ)が同じ組の番号で並ぶ(例では省略)。外用なので doseQuantity = 全量。混合する約束処方なので RP の調剤指示に MX 混合が入る。"
+* status = #active
+* intent = #order
+* identifier[rpNumber].system = $mhlw-RPGroupNumber
+* identifier[rpNumber].value = "3"
+* identifier[orderInRp].system = $mhlw-MedicationAdministrationIndex
+* identifier[orderInRp].value = "1"
+* basedOn = Reference(ServiceRequest/example-prescription-order)
+* subject = Reference(Patient/example-patient)
+* authoredOn = "2026-04-01T12:00:00+09:00"
+* requester = Reference(Practitioner/example-practitioner)
+* medicationCodeableConcept.coding[receiptCode] = $medicine-code#620009048 "ヒルドイドソフト軟膏０．３％"
+* medicationCodeableConcept.text = "ヒルドイドソフト軟膏０．３％"
+* dosageInstruction.timing.code.coding[usage] = $medicine-usage#2B50B20000000000 "入浴前　塗布"
+* dosageInstruction.timing.code.coding[basicCategory] = $medicine-usage-basic-category#2 "外用"
+* dosageInstruction.timing.code.text = "入浴前　塗布"
+* dosageInstruction.doseAndRate.doseQuantity.value = 25
+* dosageInstruction.doseAndRate.doseQuantity.unit = "ｇ"
+* dispenseRequest.extension[instructionForDispense][0].valueCodeableConcept = $JAMI-DispensePreparationMethod#MX "混合"
+* extension[orderDepartment].valueReference = Reference(Organization/example-department)
+* extension[orderWard].valueReference = Reference(Location/example-ward)
+* extension[promisedPrescription].extension[code].valueString = "900001"
+* extension[promisedPrescription].extension[name].valueString = "保湿ステロイド混合軟膏"
+* extension[promisedPrescription].extension[group].valueInteger = 1
+* extension[promisedPrescription].extension[amount].valueQuantity.value = 50
+* extension[promisedPrescription].extension[amount].valueQuantity.unit = "ｇ"
+* extension[promisedPrescription].extension[ratio].valueDecimal = 0.5
 
 Instance: example-injection-order
 InstanceOf: FC_InjectionOrder

@@ -399,7 +399,7 @@ Profile: FC_MedicalManagementOrder
 Parent: FC_OrderHeader
 Id: fc-medical-management-order
 Title: "指導・管理料オーダー"
-Description: "医学管理料・在宅の算定の記録。部門が受けて実施する種別ではなく、医師が「この日に算定した」ことを記録するので、登録と同時に status = completed にし、進捗 Task は作らない。明細 ServiceRequest は無く、算定する項目ごとの実施記録(Procedure のハブ、加算はハブの子)を同じ transaction で書く。code.text = 項目名のまとめ(「項目名」「項目名 ほかn件」)、occurrenceDateTime = 算定日、note = 備考(実施記録の note は会計でフリーコメントとして送られるので、備考はこのヘッダにだけ置く)。"
+Description: "医学管理料・在宅の算定の記録。部門が受けて実施する種別ではなく、医師が「この日に算定した」ことを記録するので、登録と同時に status = completed にし、進捗 Task は作らない。明細 ServiceRequest は無く、算定する項目ごとの実施記録(Procedure のハブ、加算はハブの子)を同じ transaction で書く。code.text = 項目名のまとめ(「項目名」「項目名 ほかn件」)、occurrenceDateTime = 算定日、note = 備考(実施記録の note は会計でフリーコメントとして送られるので、備考はこのヘッダにだけ置く)。文書作成から算定したときは supportingInfo = 元になった文書(文書作成で作った DocumentReference、display = 文書名)で、文書の保存と同じ transaction で書く。編集では保存済みの supportingInfo を引き継ぐ。要件の文書が足りない項目を算定したときは、同じ transaction で指示医師あての文書作成の督促 Task(focus = このヘッダ)を作る。"
 * category[orderType] = $order-type#medical-management "指導・管理料"
 * status = #completed
 * code 1..1 MS
@@ -407,4 +407,7 @@ Description: "医学管理料・在宅の算定の記録。部門が受けて実
 * code.text 1..1
 * occurrenceDateTime 1..1
 * occurrenceDateTime ^short = "算定日"
+* supportingInfo 0..1 MS
+* supportingInfo only Reference(FC_PatientFile)
+* supportingInfo ^short = "文書作成から算定したときの元の文書"
 * note 0..1

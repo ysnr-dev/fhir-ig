@@ -10,7 +10,7 @@ Description: """オーダーの実施を表す Procedure の共通形(ハブ)。
 - basedOn = オーダーのヘッダ ServiceRequest。subject = 患者。performer.actor = 実施者。
 - 2 件目以降の手技は別の Procedure(partOf = ハブ、basedOn は同じ)。薬剤は MedicationAdministration(partOf = ハブ)、測定値は Observation(partOf = ハブ)。
 - 取消は entered-in-error にせずリソースを削除する(放射線治療の照射済みの記録だけは entered-in-error)。
-- 検査・処置・手術・輸血・注射の実施は同じ transaction で部門 Task を進める。リハビリ・栄養指導・服薬指導・看護行為・与薬・放射線治療の実施記録は Task を変えない。"""
+- 検査・処置・手術・輸血・注射の実施は同じ transaction で部門 Task を進める。リハビリ・透析・栄養指導・服薬指導・看護行為・与薬・放射線治療の実施記録は Task を変えない。"""
 * insert FCMeta
 * ^abstract = true
 * category 1..1 MS

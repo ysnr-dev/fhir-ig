@@ -1,6 +1,6 @@
 ### 留置物の持ち方
 
-患者の体に入っている管(中心静脈カテーテル・末梢ライン・尿道カテーテル・胃管・ドレーン・気管チューブなど)は、1 本ずつ台帳として記録します。留置 1 件 = 挿入の Procedure 1 件で、管の実体は Device、刺入部観察は Observation です。いずれもオーダーには属さず、ServiceRequest・Task・Provenance を持ちません。
+患者の体に入っている管(中心静脈カテーテル・末梢ライン・尿道カテーテル・胃管・ドレーン・気管チューブなど)は、1 本ずつ台帳として記録します。留置 1 件 = 挿入の Procedure 1 件で、管の実体は Device、刺入部観察は Observation です。いずれもオーダーには属さず、ServiceRequest・Task・Provenance を持ちません。区分が中心静脈・尿路・気道の留置には、デバイス関連感染の判定 Observation が `partOf` で付くことがあります([医療関連感染サーベイランス](hai-surveillance.html))。
 
 <div style="overflow: hidden;"><pre class="language-mermaid"><code class="language-mermaid">flowchart BT
   PR["Procedure&lt;br/&gt;line / drain"]

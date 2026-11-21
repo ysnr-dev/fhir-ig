@@ -10,7 +10,7 @@
 - 薬剤は MedicationAdministration(`partOf` → ハブ、`medicationCodeableConcept` = medicine-code + YJ、`dosage.route` = JP Core route-codes)。
 - 測定値は Observation(`partOf` → ハブ)。
 - 取消はリソースを削除します(`entered-in-error` にしない)。放射線治療の照射済みの記録だけは `entered-in-error` にします(照射予定 = preparation の取消は削除)。
-- 検査・処置・手術・輸血・注射の実施は、同じ transaction で部門 Task を進めます(completed など)。リハビリ・栄養指導・服薬指導・指導・管理料・看護行為・与薬・放射線治療(照射・治療終了サマリー)は Task を変えません。
+- 検査・処置・手術・輸血・注射の実施は、同じ transaction で部門 Task を進めます(completed など)。リハビリ・透析・栄養指導・服薬指導・指導・管理料・看護行為・与薬・放射線治療(照射・治療終了サマリー)は Task を変えません。
 
 ### 種別ごとのプロファイル
 
@@ -20,9 +20,10 @@
 | 内視鏡 | [FC_EndoscopyProcedure](StructureDefinition-fc-endoscopy-procedure.html) | 材料は `medical-material` のみ(text は常に) |
 | 生理検査 | [FC_PhysioProcedure](StructureDefinition-fc-physio-procedure.html) | 同上 |
 | 処置 | [FC_TreatmentProcedure](StructureDefinition-fc-treatment-procedure.html) | 同上 |
-| 手術 | [FC_SurgeryProcedure](StructureDefinition-fc-surgery-procedure.html) | code = `surgery-procedure-code`(レセプト電算コード + display)、performedPeriod = 入退室、各時刻(`surgery-perform-times`)、performer.function = 役割、outcome、創分類、カウント確認、出血量・尿量・輸血量 Observation |
+| 手術 | [FC_SurgeryProcedure](StructureDefinition-fc-surgery-procedure.html) | code = `surgery-procedure-code`(レセプト電算コード + display)、performedPeriod = 入退室、各時刻(`surgery-perform-times`)、performer.function = 役割、outcome、創分類、カウント確認、出血量・尿量・輸血量 Observation、手術部位感染の判定 Observation([医療関連感染サーベイランス](hai-surveillance.html)) |
 | 麻酔チャート | [FC_AnesthesiaChartProcedure](StructureDefinition-fc-anesthesia-chart-procedure.html) | category = anesthesia-chart、basedOn = 手術オーダー、code.text = 麻酔チャート、in-progress ⇄ completed(確定後に再開できる)、バイタル・イベント Observation と麻酔薬 MedicationAdministration |
 | リハビリ | [FC_RehabProcedure](StructureDefinition-fc-rehab-procedure.html) | 回ごと、code = 療法種別、単位数 |
+| 透析 | [FC_DialysisProcedure](StructureDefinition-fc-dialysis-procedure.html) | 回ごと、status preparation → in-progress → completed、code = 浄化方法、performedPeriod、usedCode = 血液浄化器・材料(dialysis-material-quantity)、dialysis-appointment、測定値・透析前後の血圧 Observation、追加の手技は partOf の子、所定点数に包括される薬剤は dialysis-bundled-medication。透析経過表は別のハブ([FC_DialysisChartProcedure](StructureDefinition-fc-dialysis-chart-procedure.html)、category = dialysis-chart、partOf = 回のハブ) |
 | 栄養指導 | [FC_NutritionGuidanceProcedure](StructureDefinition-fc-nutrition-guidance-procedure.html) | 回ごと、code = 実施区分、指導時間、指導記録(QuestionnaireResponse) |
 | 服薬指導 | [FC_MedicationGuidanceProcedure](StructureDefinition-fc-medication-guidance-procedure.html) | 回ごと、code = 指導種別、performer = 薬剤師、理解度、指導記録(QuestionnaireResponse)、note = 指導内容 |
 | 指導・管理料 | [FC_MedicalManagementProcedure](StructureDefinition-fc-medical-management-procedure.html) | 算定する項目ごと(加算は partOf = 項目)、code = `medical-management-procedure-code`(レセ電算コード)、performedDateTime = 算定日、note は持たない |

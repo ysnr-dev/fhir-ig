@@ -3,16 +3,30 @@
 CodeSystem: ObservationCategoryCS
 Id: observation-category
 Title: "Observation のカテゴリ(独自)"
-Description: "HL7 の observation-category に無いカテゴリ。有害事象と留置物の刺入部観察の Observation.category に使う。system が HL7 と異なることに注意。"
+Description: "HL7 の observation-category に無いカテゴリ。有害事象、留置物の刺入部観察、医療関連感染の判定の Observation.category に使う。system が HL7 と異なることに注意。"
 * insert EnumCS
 * #adverse-event "有害事象"
 * #line-drain-site "刺入部観察"
+* #hai-surveillance "医療関連感染"
 
 ValueSet: ObservationCategoryVS
 Id: observation-category-vs
 Title: "Observation のカテゴリ(独自) ValueSet"
 Description: "Observation のカテゴリ(独自) ValueSet。"
 * insert AllOf(ObservationCategoryCS)
+
+CodeSystem: QuestionnaireResponsePurposeCS
+Id: questionnaire-response-purpose
+Title: "テンプレートの記入の用途"
+Description: "QuestionnaireResponse.meta.tag に付ける用途の印。テンプレートの url は版込みでしか検索できないので、決まった用途の回答は url ではなくこの印で引く(QuestionnaireResponse?_tag=)。印のある回答はカルテの時系列に出さない。dialysis-memo = 透析の患者メモ(患者 1 人に 1 件で、書き直しは同じ回答の更新)。新規作成のときに付き、更新では保存済みの値を引き継ぐ。"
+* insert EnumCS
+* #dialysis-memo "透析の患者メモ"
+
+ValueSet: QuestionnaireResponsePurposeVS
+Id: questionnaire-response-purpose-vs
+Title: "テンプレートの記入の用途 ValueSet"
+Description: "テンプレートの記入の用途 ValueSet。"
+* insert AllOf(QuestionnaireResponsePurposeCS)
 
 CodeSystem: ClinicalNoteCategoryCS
 Id: clinical-note-category

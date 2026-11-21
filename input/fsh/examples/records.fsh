@@ -356,6 +356,25 @@ Description: "文書作成で作った文書の例"
 * content.attachment.title = "診断書.docx"
 * content.attachment.size = 23456
 
+Instance: example-lifestyle-plan-document
+InstanceOf: FC_PatientFile
+Usage: #example
+Title: "文書作成で作った文書の例(指導・管理料の要件の文書)"
+Description: "生活習慣病療養計画書を文書作成で作り、同じ transaction で生活習慣病管理料を算定した例の文書。"
+* status = #current
+* type = http://fhir-client.local/CodeSystem/document-template#3f8a1c2d-7b4e-4a9f-8c1d-2e5f6a7b8c90 "生活習慣病療養計画書"
+* type.text = "生活習慣病療養計画書"
+* subject = Reference(Patient/example-patient)
+* date = "2026-04-10T00:00:00+09:00"
+* category = http://fhir-client.local/CodeSystem/file-category#5c2d7e1f-8a3b-4d6c-9e0f-1a2b3c4d5e6f "診断書・証明書"
+* category.text = "診断書・証明書"
+* author = Reference(Practitioner/example-practitioner)
+* author.display = "山田 一郎"
+* content.attachment.contentType = #application/vnd.openxmlformats-officedocument.wordprocessingml.document
+* content.attachment.url = "Binary/example-document-binary"
+* content.attachment.title = "生活習慣病療養計画書.docx"
+* content.attachment.size = 31245
+
 Instance: example-document-form-questionnaire
 InstanceOf: FC_DocumentFormQuestionnaire
 Usage: #example

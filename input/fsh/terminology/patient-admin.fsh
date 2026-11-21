@@ -198,7 +198,7 @@ Description: "感染症の情報源 ValueSet。"
 CodeSystem: ScheduleServiceTypeCS
 Id: schedule-service-type
 Title: "予約枠の種類"
-Description: "Schedule.serviceType。Appointment には Schedule から複製する。autologous は予約枠を持たない自己血の採血予定(Appointment だけ)で使う。"
+Description: "Schedule.serviceType。Appointment には Schedule から複製する。autologous は予約枠を持たない自己血の採血予定(Appointment だけ)で使う。dialysis は透析ベッドの枠表(1 ベッド 1 枠表で、枠はシフトから透析室の設定画面で作る)。"
 * insert EnumCS
 * #consultation "診察予約"
 * #exam "検査予約"
@@ -206,6 +206,7 @@ Description: "Schedule.serviceType。Appointment には Schedule から複製す
 * #nutrition-guidance "栄養指導予約"
 * #chemo "化学療法予約"
 * #autologous "自己血採血"
+* #dialysis "透析"
 
 ValueSet: ScheduleServiceTypeVS
 Id: schedule-service-type-vs

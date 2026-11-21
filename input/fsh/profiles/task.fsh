@@ -402,14 +402,21 @@ Profile: FC_DocumentDueTask
 Parent: FC_NotificationTask
 Id: fc-document-due-task
 Title: "文書作成 督促"
-Description: "退院時サマリーなどの文書作成の督促。focus と encounter = 入院。restriction.period.end = 期限。input: 文書(valueCode = discharge-summary)、文書名(valueString)、入院(valueReference)、退院日 / 期限(valueDate)。restriction.period.end も日付のみ。"
+Description: """文書作成の督促。restriction.period.end = 期限(日付のみ)。文書の種類は input の 文書(valueCode)で分ける。
+
+- 退院時サマリー(discharge-summary): 退院の transaction で作る。focus と encounter = 入院、owner = 主治医。input: 文書名、入院(valueReference)、退院日 / 期限(valueDate)。サマリーの確定で completed。
+- 指導・管理料の要件の文書(document-template): 要件の文書が足りない項目を算定した transaction で、項目ごとに作る。focus = 指導・管理料のヘッダ(encounter は持たない)、owner = 指示医師。description = 「{文書名} 未作成({算定項目} {算定日}、期限 {期限})」。input: 文書名、テンプレート(valueString、待っている文書テンプレートの code。要件のテンプレートの数だけ)、算定項目(valueString、名称)、算定コード(valueString、レセ電算コード)、算定日 / 期限(valueDate)。期限は算定日 + 施設設定の日数。そのテンプレートの文書を文書作成で作った transaction で completed。"""
 * code = $task-code#document-due "文書作成"
-* focus only Reference(FC_InpatientEncounter)
+* focus only Reference(FC_InpatientEncounter or FC_MedicalManagementOrder)
 * encounter only Reference(FC_InpatientEncounter)
 * insert TaskInputSlicing
 * input contains
     document 1..1 and
     documentName 0..1 and
+    template 0..* and
+    feeItem 0..1 and
+    feeCode 0..1 and
+    billingDate 0..1 and
     admission 0..1 and
     dischargeDate 0..1 and
     dueDate 0..1
@@ -417,6 +424,14 @@ Description: "退院時サマリーなどの文書作成の督促。focus と en
 * input[document].value[x] only code
 * input[documentName].type.text = "文書名"
 * input[documentName].value[x] only string
+* input[template].type.text = "テンプレート"
+* input[template].value[x] only string
+* input[feeItem].type.text = "算定項目"
+* input[feeItem].value[x] only string
+* input[feeCode].type.text = "算定コード"
+* input[feeCode].value[x] only string
+* input[billingDate].type.text = "算定日"
+* input[billingDate].value[x] only date
 * input[admission].type.text = "入院"
 * input[admission].value[x] only Reference(Encounter)
 * input[dischargeDate].type.text = "退院日"

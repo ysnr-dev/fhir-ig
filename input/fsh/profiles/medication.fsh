@@ -69,7 +69,8 @@ Description: """処方の薬剤 1 行。
 - dispenseRequest.extension = 調剤指示(JP Core の InstructionForDispense、JAMI 調剤方法コード OP 一包化 / C 粉砕 / SP 別包化 / MX 混合)。RP 単位で選び、RP 内の全行に同じものを書く。
 - substitution = 後発品変更不可(銘柄を指定した外来処方の行だけ)。allowedCodeableConcept = JP Core の変更可否コード 1「後発品変更不可」、reason = 医療上必要 / 患者希望(substitution-not-allowed-reason)。変更可なら substitution を持たない。
 - note = 薬剤コメント。supportingInformation = 元になった持参薬 MedicationStatement。
-- requester / order-department / order-ward はヘッダと同じ。レジメンの日オーダーでは regimen-dose 拡張。"""
+- requester / order-department / order-ward はヘッダと同じ。レジメンの日オーダーでは regimen-dose 拡張。
+- 約束処方の構成薬の行は promised-prescription 拡張(約束処方のコード・名称・組の番号・量・比)。"""
 * insert FCMeta
 * insert MedicationRequestIdentifierRules
 * basedOn 1..1 MS
@@ -116,7 +117,8 @@ Description: """処方の薬剤 1 行。
 * extension contains
     OrderDepartment named orderDepartment 0..1 and
     OrderWard named orderWard 0..1 and
-    RegimenDose named regimenDose 0..1
+    RegimenDose named regimenDose 0..1 and
+    PromisedPrescription named promisedPrescription 0..1
 
 Profile: FC_InjectionOrder
 Parent: FC_OrderHeader

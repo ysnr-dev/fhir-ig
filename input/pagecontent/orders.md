@@ -12,6 +12,7 @@
 | surgery 手術 | ヘッダ + 術式明細 | [FC_SurgeryOrderHeader](StructureDefinition-fc-surgery-order-header.html) | [FC_SurgeryOrderItem](StructureDefinition-fc-surgery-order-item.html) | surgery | Procedure ハブ + 麻酔チャート | [手術](order-surgery.html) |
 | treatment 処置 | ヘッダ + 明細 | [FC_TreatmentOrderHeader](StructureDefinition-fc-treatment-order-header.html) | [FC_TreatmentOrderItem](StructureDefinition-fc-treatment-order-item.html) | treatment | Procedure ハブ | [処置](order-treatment.html) |
 | rehab リハビリ | 単一 | [FC_RehabOrder](StructureDefinition-fc-rehab-order.html) | 無し | rehab | 回ごとの Procedure | [リハビリ](order-rehab.html) |
+| dialysis 透析 | 単一 | [FC_DialysisOrder](StructureDefinition-fc-dialysis-order.html) | 無し | dialysis | 回ごとの Procedure ハブ + 透析経過表 | [透析](order-dialysis.html) |
 | consult 他科依頼 | 単一 | [FC_ConsultOrder](StructureDefinition-fc-consult-order.html) | 無し | consult | 回答 Composition | [他科依頼](order-consult.html) |
 | team-request チーム依頼 | 単一 | [FC_TeamRequestOrder](StructureDefinition-fc-team-request-order.html) | 無し | team-request | 回診記録 Composition | [チーム医療・褥瘡](care-team.html) |
 | nursing 看護指示 | 指示行ごとに単一 | [FC_NursingOrder](StructureDefinition-fc-nursing-order.html) | 無し | nursing | 看護観察 Observation / 看護行為 Procedure | [看護指示](order-nursing.html) |
@@ -25,3 +26,5 @@
 | chemo-regimen 化学療法 | 単一(intent = plan) | [FC_RegimenOrder](StructureDefinition-fc-regimen-order.html) | 日オーダーは注射 / 処方 | 無し | 有害事象 Observation | [薬剤](medication.html) |
 
 共通の構造は [共通規約](guidance-common.html)、オーダーセット・パスの印は [オーダーセット・パス適用の印](order-set-pathway.html) を参照。
+
+紹介台帳(`order-type#referral`)は部門オーダーではないので一覧に載せない。[地域連携の紹介台帳](referral.html) を参照。

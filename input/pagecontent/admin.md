@@ -18,7 +18,7 @@
 
 ### 組織
 
-- [FC_Facility](StructureDefinition-fc-facility.html): 医療機関。`identifier` = 保険医療機関番号。自院か連携先かは FHIR には持たず、backend の設定(`self_organization_id`)で決まります。連携先は `partOf` を持たない施設 Organization のうち自院以外(`_id:not`、`partof:missing=true`)。
+- [FC_Facility](StructureDefinition-fc-facility.html): 医療機関。`identifier` = 保険医療機関番号。自院か連携先かは FHIR には持たず、backend の設定(`self_organization_id`)で決まります。連携先は `partOf` を持たない施設 Organization のうち自院以外(`_id:not`、`partof:missing=true`)。連携先は紹介台帳の紹介元・紹介先として参照されます([地域連携の紹介台帳](referral.html))。
 - [FC_Department](StructureDefinition-fc-department.html): 診療科。`type` = organization-type#dept、`partOf` = 施設(必須。これが診療科の定義)、`identifier.system` = `ssmix2-department-code`(院内独自の科は identifier 無し)。
 
 ### 場所
@@ -29,6 +29,8 @@
 | [FC_Ward](StructureDefinition-fc-ward.html) 病棟 | v3-RoleCode#HU | wa | 無し |
 | [FC_HospitalRoom](StructureDefinition-fc-hospital-room.html) 病室 | `room-class`(一般室 / 個室 / 特別室 / ICU / HCU / CCU / SCU。display は「ICU(集中治療室)」など) | ro | 病棟 |
 | [FC_Bed](StructureDefinition-fc-bed.html) ベッド | 無し(name = 番号) | bd | 病室 |
+| [FC_DialysisUnit](StructureDefinition-fc-dialysis-unit.html) 透析室 | `location-type#dialysis-unit` | ro | 無し |
+| [FC_DialysisBed](StructureDefinition-fc-dialysis-bed.html) 透析ベッド | `location-type#dialysis-unit` | bd | 透析室 |
 
 部屋の表示順は `location-display-order`。上流サーバーの Location は type / partof 検索と comma-OR に対応し、physical-type 検索はありません。
 

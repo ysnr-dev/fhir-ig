@@ -107,6 +107,25 @@ Context: ServiceRequest
 * value[x] only code
 * valueCode from PrescriptionDoseBasisVS (required)
 
+Extension: PromisedPrescription
+Id: promised-prescription
+Title: "約束処方の構成薬"
+Description: "約束処方(院内で決めた薬剤の組み合わせと量に名前を付けたもの)の構成薬の薬剤行に付く。構成薬はそれぞれ通常の薬剤行として同じ RP に並び、code / name = 約束処方のコードと名称、group = RP 内の組の番号(同じ約束処方を 2 回入れても別の組)、amount = 約束処方としての量(内服は 1 日量、頓用は 1 回量、外用などは全量。量が空なら持たない)、ratio = この構成薬の量 ÷ 約束処方の量。請求・調剤・薬剤チェックは構成薬の行をそのまま読み、画面と処方箋は同じ組の行を「約束処方名 + 内訳」にまとめて出す。"
+Context: MedicationRequest
+* insert FCMeta
+* extension contains
+    code 1..1 and
+    name 1..1 and
+    group 1..1 and
+    amount 0..1 and
+    ratio 1..1
+* extension[code].value[x] only string
+* extension[name].value[x] only string
+* extension[group].value[x] only integer
+* extension[amount].value[x] only Quantity
+* extension[amount].valueQuantity ^short = "{value, unit}(unit は約束処方マスタの単位名。UCUM の code を持たない)"
+* extension[ratio].value[x] only decimal
+
 Extension: Regimen
 Id: regimen
 Title: "レジメン適用の内容"

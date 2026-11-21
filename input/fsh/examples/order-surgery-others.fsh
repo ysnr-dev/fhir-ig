@@ -354,6 +354,26 @@ Description: "外来で特定疾患療養管理料を算定した記録。登録
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderDepartment].valueReference.display = "内科"
 
+Instance: example-medical-management-order-document
+InstanceOf: FC_MedicalManagementOrder
+Usage: #example
+Title: "指導・管理料オーダーの例(文書作成から算定)"
+Description: "文書作成で生活習慣病療養計画書を作るのと同じ transaction で、生活習慣病管理料を算定した記録。supportingInfo が元になった文書を指す。"
+* status = #completed
+* intent = #order
+* category[orderType] = $order-type#medical-management "指導・管理料"
+* category[setting] = $prescription-setting#outpatient "外来"
+* code.text = "生活習慣病管理料１（糖尿病）"
+* subject = Reference(Patient/example-patient)
+* requester = Reference(Practitioner/example-practitioner)
+* requester.display = "山田 一郎"
+* authoredOn = "2026-04-10T10:40:00+09:00"
+* occurrenceDateTime = "2026-04-10"
+* supportingInfo = Reference(DocumentReference/example-lifestyle-plan-document)
+* supportingInfo.display = "生活習慣病療養計画書"
+* extension[orderDepartment].valueReference = Reference(Organization/example-department)
+* extension[orderDepartment].valueReference.display = "内科"
+
 Instance: example-medical-management-procedure
 InstanceOf: FC_MedicalManagementProcedure
 Usage: #example

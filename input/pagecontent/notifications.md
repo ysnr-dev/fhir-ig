@@ -24,6 +24,7 @@ Task は同じ CodeSystem(`task-code`)を使う 2 つの系統があります。
 | transfusion | 輸血 | requested 依頼済 / accepted 受付済 / in-progress 出庫済 / completed 実施済 / cancelled 中止 |
 | radiotherapy | 放射線治療 | requested 処方済 / accepted 計画中 / in-progress 治療中 / on-hold 休止 / completed 終了 / cancelled 中止 |
 | rehab | リハビリ | requested 依頼済 / accepted 実施中 / completed 終了 / cancelled 中止 |
+| dialysis | 透析 | requested 依頼済 / accepted 実施中 / on-hold 中断(statusReason.text = 中断の期間)/ completed 終了 / cancelled 中止 |
 | nutrition-guidance | 栄養指導 | 同上 |
 | medication-guidance | 服薬指導 | 同上(owner = 担当薬剤師) |
 | consult | 他科依頼 | requested 依頼済 / accepted 対応中 / completed 回答済 / cancelled 取消 |
@@ -34,7 +35,7 @@ Task は同じ CodeSystem(`task-code`)を使う 2 つの系統があります。
 
 - Task が無い = requested。最初の状態変更で作られます(看護指示とチーム依頼は登録時に requested で作る。放射線検査の即時実施・処置の即実施は completed、日程未定のまま入室した手術は in-progress で、最初からその状態で作る)。
 - `executionPeriod`: accepted / in-progress / on-hold で start(最初に受け付けた時刻を保つ)、completed で end が加わります。requested / cancelled では持ちません。
-- リハビリ・栄養指導・服薬指導・看護行為・与薬・放射線治療の実施記録は Task を変えません(期間中は accepted / in-progress のまま)。
+- リハビリ・透析・栄養指導・服薬指導・看護行為・与薬・放射線治療の実施記録は Task を変えません(期間中は accepted / in-progress のまま)。
 - 中止(cancelled)は、同じ transaction でオーダーのヘッダ ServiceRequest を revoked にします(処方・注射は薬剤行も cancelled)。中止取消で active に戻します([共通規約](guidance-common.html))。
 - レジメンの日オーダーを中止したとき、調剤・注射の Task は cancelled になり `statusReason.text` に中止理由を持ちます。
 - 調剤・注射の Task は、疑義照会の回答待ちの間 on-hold になり `statusReason` に止めている理由(`rx-hold-reason`: 照会中 / 処方変更待ち)を持ちます([薬剤](medication.html))。
@@ -49,7 +50,7 @@ Task は同じ CodeSystem(`task-code`)を使う 2 つの系統があります。
 |---|---|---|---|---|---|
 | order-approval | オーダー承認 | info(routine) | Provenance | 活動 / 種別(prescription / injection / lab-order / rad-order / chemo-regimen などカルテのカード種別)/ 対象オーダー / 開始日 / 依頼 / セット / 研修医 | [FC_OrderApprovalTask](StructureDefinition-fc-order-approval-task.html) |
 | brought-med-identified | 持参薬鑑別済 | info | Encounter | 入院 / 入院日 / 剤数 / 判断待ち | [FC_BroughtMedIdentifiedTask](StructureDefinition-fc-brought-med-identified-task.html) |
-| document-due | 文書作成 | info、期限あり | Encounter | 文書 / 文書名 / 入院 / 退院日 / 期限 | [FC_DocumentDueTask](StructureDefinition-fc-document-due-task.html) |
+| document-due | 文書作成 | info、期限あり | Encounter(退院時サマリー)/ ServiceRequest(指導・管理料の要件の文書) | 文書 / 文書名 / 入院 / 退院日 / 期限(退院時サマリー)、文書 / 文書名 / テンプレート / 算定項目 / 算定コード / 算定日 / 期限(指導・管理料) | [FC_DocumentDueTask](StructureDefinition-fc-document-due-task.html) |
 | lab-panic | 緊急異常値 | alert(stat) | DiagnosticReport | 検体採取日 + 項目ごとの値 | [FC_LabPanicTask](StructureDefinition-fc-lab-panic-task.html) |
 | result-review | 検査結果確認 | info(病理の重要度があれば alert(stat)) | DiagnosticReport | 種別 / 対象日 / 内容 / 印(病理の重要度・訂正・追加報告) | [FC_ResultReviewTask](StructureDefinition-fc-result-review-task.html) |
 | rad-critical-finding | 重要所見 | alert(stat) | DiagnosticReport | 撮影日 / 撮影内容 / 要点 | [FC_RadCriticalFindingTask](StructureDefinition-fc-rad-critical-finding-task.html) |
@@ -93,4 +94,4 @@ Task は同じ CodeSystem(`task-code`)を使う 2 つの系統があります。
 
 - [オーダーの来歴](Provenance-example-order-provenance.html) / [オーダーの来歴(研修医)](Provenance-example-trainee-order-provenance.html) / [結果確認の来歴](Provenance-example-review-provenance.html) / [警告の確認の来歴](Provenance-example-advisory-override-provenance.html) / [削除の来歴](Provenance-example-delete-provenance.html)
 - [チーム依頼(チームあて)](Task-example-team-request-task.html) / [チーム依頼(引受け済み)](Task-example-team-request-task-claimed.html)
-- [オーダー承認](Task-example-order-approval-task.html) / [持参薬鑑別済](Task-example-brought-med-identified-task.html) / [文書作成](Task-example-document-due-task.html) / [緊急異常値](Task-example-lab-panic-task.html) / [検査結果確認](Task-example-result-review-task.html) / [重要所見](Task-example-rad-critical-finding-task.html) / [重要所見(生理検査)](Task-example-physio-critical-finding-task.html) / [重要所見(内視鏡)](Task-example-endoscopy-critical-finding-task.html) / [バリアンス](Task-example-pathway-variance-task.html) / [放射線治療の診察](Task-example-radiotherapy-review-due-task.html) / [看護サマリー差戻し](Task-example-nursing-summary-returned-task.html) / [オーダー承認(研修医)](Task-example-trainee-order-approval-task.html) / [カルテ承認](Task-example-note-countersign-task.html) / [カルテ差戻し](Task-example-note-returned-task.html) / [DPC再判定](Task-example-dpc-recoding-due-task.html) / [疑義照会](Task-example-rx-inquiry-task.html) / [疑義照会回答](Task-example-rx-inquiry-answered-task.html) / [食事のアレルギー確認](Task-example-meal-allergy-check-task.html) / [早期警告](Task-example-ews-alert-task.html) / [特定抗菌薬の届出](Task-example-antimicrobial-notification-task.html) / [フォロー推奨](Task-example-followup-recommendation-task.html) / [患者説明](Task-example-patho-result-explanation-task.html)
+- [オーダー承認](Task-example-order-approval-task.html) / [持参薬鑑別済](Task-example-brought-med-identified-task.html) / [文書作成](Task-example-document-due-task.html) / [文書作成(指導・管理料)](Task-example-fee-document-due-task.html) / [緊急異常値](Task-example-lab-panic-task.html) / [検査結果確認](Task-example-result-review-task.html) / [重要所見](Task-example-rad-critical-finding-task.html) / [重要所見(生理検査)](Task-example-physio-critical-finding-task.html) / [重要所見(内視鏡)](Task-example-endoscopy-critical-finding-task.html) / [バリアンス](Task-example-pathway-variance-task.html) / [放射線治療の診察](Task-example-radiotherapy-review-due-task.html) / [看護サマリー差戻し](Task-example-nursing-summary-returned-task.html) / [オーダー承認(研修医)](Task-example-trainee-order-approval-task.html) / [カルテ承認](Task-example-note-countersign-task.html) / [カルテ差戻し](Task-example-note-returned-task.html) / [DPC再判定](Task-example-dpc-recoding-due-task.html) / [疑義照会](Task-example-rx-inquiry-task.html) / [疑義照会回答](Task-example-rx-inquiry-answered-task.html) / [食事のアレルギー確認](Task-example-meal-allergy-check-task.html) / [早期警告](Task-example-ews-alert-task.html) / [特定抗菌薬の届出](Task-example-antimicrobial-notification-task.html) / [フォロー推奨](Task-example-followup-recommendation-task.html) / [患者説明](Task-example-patho-result-explanation-task.html)

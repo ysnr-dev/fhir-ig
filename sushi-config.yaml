@@ -68,6 +68,8 @@ pages:
       title: 処置
     order-rehab.md:
       title: リハビリ
+    order-dialysis.md:
+      title: 透析
     order-consult.md:
       title: 他科依頼
     care-team.md:
@@ -94,6 +96,8 @@ pages:
     title: 実施記録(Procedure ハブ)
   line-drain.md:
     title: 留置物(ライン・ドレーン・カテーテル)
+  hai-surveillance.md:
+    title: 医療関連感染サーベイランス
   records.md:
     title: 診療記録・退院時サマリー
   pathway.md:
@@ -106,6 +110,8 @@ pages:
     title: Questionnaire / QuestionnaireResponse
   dpc-form1.md:
     title: DPC 様式1・診断群分類
+  referral.md:
+    title: 地域連携の紹介台帳
   admin.md:
     title: 患者・管理リソース
   scheduling.md:
@@ -127,6 +133,7 @@ menu:
     検査結果・報告: results.html
     実施記録: procedures.html
     留置物: line-drain.html
+    医療関連感染: hai-surveillance.html
   記録・計画:
     診療記録: records.html
     クリニカルパス: pathway.html
@@ -136,6 +143,7 @@ menu:
     DPC 様式1・診断群分類: dpc-form1.html
   管理:
     患者・管理: admin.html
+    紹介台帳: referral.html
     予約: scheduling.html
     通知: notifications.html
   Artifacts: artifacts.html

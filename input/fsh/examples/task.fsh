@@ -366,6 +366,39 @@ Description: "文書作成 督促の例"
 * input[dueDate].type.text = "期限"
 * input[dueDate].valueDate = "2026-05-04"
 
+Instance: example-fee-document-due-task
+InstanceOf: FC_DocumentDueTask
+Usage: #example
+Title: "文書作成 督促の例(指導・管理料の要件の文書)"
+Description: "施設が要件の文書に療養計画書を設定した特定疾患療養管理料を、文書が無いまま算定したときの督促。focus = 指導・管理料のヘッダ。"
+* status = #requested
+* intent = #filler-order
+* priority = #routine
+* code = $task-code#document-due "文書作成"
+* code.text = "文書作成"
+* focus = Reference(ServiceRequest/example-medical-management-order)
+* for = Reference(Patient/example-patient)
+* owner = Reference(Practitioner/example-practitioner)
+* owner.display = "山田 一郎"
+* authoredOn = "2026-04-10T10:40:00+09:00"
+* lastModified = "2026-04-10T10:40:00+09:00"
+* description = "療養計画書 未作成(特定疾患療養管理料 2026-04-10、期限 2026-04-17)"
+* restriction.period.end = "2026-04-17"
+* input[document].type.text = "文書"
+* input[document].valueCode = #document-template
+* input[documentName].type.text = "文書名"
+* input[documentName].valueString = "療養計画書"
+* input[template].type.text = "テンプレート"
+* input[template].valueString = "9a2c4e6f-1b3d-4f5a-8c7e-0d2b4f6a8c1e"
+* input[feeItem].type.text = "算定項目"
+* input[feeItem].valueString = "特定疾患療養管理料"
+* input[feeCode].type.text = "算定コード"
+* input[feeCode].valueString = "113002010"
+* input[billingDate].type.text = "算定日"
+* input[billingDate].valueDate = "2026-04-10"
+* input[dueDate].type.text = "期限"
+* input[dueDate].valueDate = "2026-04-17"
+
 Instance: example-dpc-recoding-due-task
 InstanceOf: FC_DpcRecodingDueTask
 Usage: #example

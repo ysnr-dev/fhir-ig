@@ -27,6 +27,9 @@ Description: "ServiceRequest.category の先頭要素、および実施記録 Pr
 * #chemo-regimen "化学療法"
 * #anesthesia-chart "麻酔チャート"
 * #prescription "処方"
+* #dialysis "透析"
+* #dialysis-chart "透析経過表"
+* #referral "紹介"
 
 ValueSet: OrderTypeVS
 Id: order-type-vs
@@ -115,6 +118,7 @@ Description: "Task.code。部門進捗 Task(オーダーの部門側の進捗)�
 * #result-explanation "患者説明"
 * #rx-verification "処方監査"
 * #chemo-go "投与可否"
+* #dialysis "透析"
 
 ValueSet: TaskCodeVS
 Id: task-code-vs
