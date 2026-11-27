@@ -16,8 +16,10 @@ Description: "検体検査 報告の例"
 * performer[0] = Reference(Organization/example-organization)
 * performer[1] = Reference(Practitioner/example-practitioner)
 * basedOn = Reference(ServiceRequest/example-lab-order-header)
-* specimen = Reference(Specimen/example-lab-label-specimen)
-* result = Reference(Observation/example-lab-result-observation)
+* specimen[0] = Reference(Specimen/example-lab-label-specimen)
+* specimen[1] = Reference(Specimen/example-lab-outsource-label-specimen)
+* result[0] = Reference(Observation/example-lab-result-observation)
+* result[1] = Reference(Observation/example-lab-outsource-result-observation)
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 
 Instance: example-lab-result-observation
@@ -39,6 +41,27 @@ Description: "検体検査 結果項目の例"
 * referenceRange.high = 6.2 '%' "%"
 * referenceRange.type = $referencerange-meaning#normal
 * specimen = Reference(Specimen/example-lab-label-specimen)
+
+Instance: example-lab-outsource-result-observation
+InstanceOf: FC_LabResultObservation
+Usage: #example
+Title: "検体検査 結果項目の例(外注)"
+Description: "外注先で測った項目。performer = 外注先、specimen = 外注に出した管。"
+* status = #final
+* category = $obs-category#laboratory
+* code.coding[item] = http://fhir-client.local/CodeSystem/lab-result-item#0512 "TSH"
+* code.coding[abbreviation] = $lab-item-abbreviation#0512 "TSH"
+* code.text = "TSH"
+* subject = Reference(Patient/example-patient)
+* effectiveDateTime = "2026-04-02"
+* valueQuantity = 1.8 'u[IU]/mL' "μIU/mL"
+* interpretation = $v3-ObservationInterpretation#N
+* referenceRange.low = 0.5 'u[IU]/mL' "μIU/mL"
+* referenceRange.high = 5.0 'u[IU]/mL' "μIU/mL"
+* referenceRange.type = $referencerange-meaning#normal
+* specimen = Reference(Specimen/example-lab-outsource-label-specimen)
+* performer = Reference(Organization/example-lab-center)
+* performer.display = "東都臨床検査センター"
 
 Instance: example-lab-result-specimen
 InstanceOf: FC_LabResultSpecimen

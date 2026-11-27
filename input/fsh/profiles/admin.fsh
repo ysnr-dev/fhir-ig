@@ -61,11 +61,20 @@ Profile: FC_Facility
 Parent: $JP_Organization
 Id: fc-facility
 Title: "施設(自院・連携先)"
-Description: "医療機関。identifier は保険医療機関番号(10 桁)。自院か連携先かは FHIR には持たず、backend の設定(self_organization_id)で決まる。連携先は partOf を持たない施設 Organization のうち自院以外。"
+Description: "医療機関。identifier は保険医療機関番号(10 桁)。自院か連携先かは FHIR には持たず、backend の設定(self_organization_id)で決まる。連携先は partOf を持たない施設 Organization のうち自院以外。type は organization-type の種別に加え、検体検査の外注先(検査委託先)として選べる施設は別の要素に organization-role#clinical-lab を持つ。"
 * insert FCMeta
 * identifier[medicalInstitutionCode] MS
 * identifier[medicalInstitutionCode] ^short = "保険医療機関番号(10 桁)"
-* type from http://hl7.org/fhir/ValueSet/organization-type (extensible)
+* type ^slicing.discriminator[0].type = #pattern
+* type ^slicing.discriminator[0].path = "$this"
+* type ^slicing.rules = #open
+* type contains
+    kind 0..1 and
+    role 0..1
+* type[kind] from http://hl7.org/fhir/ValueSet/organization-type (required)
+* type[kind] ^short = "施設の種別(organization-type)"
+* type[role] = OrganizationRoleCS#clinical-lab "検査委託先"
+* type[role] ^short = "検査委託先(外注先として選べる施設だけ)"
 * name 1..1 MS
 * partOf 0..0
 
@@ -408,6 +417,37 @@ Description: """オーダーの登録・変更・取消などの来歴。オー�
 * agent.who only Reference(FC_Practitioner)
 * agent.onBehalfOf only Reference(FC_Practitioner)
 * signature.type.system = $signature-type
+
+Profile: FC_NoteProvenance
+Parent: Provenance
+Id: fc-note-provenance
+Title: "診療記録の代行入力の来歴"
+Description: """事務系の職種(clerk / medical-clerk)が診療記録を代行入力したときの、誰が入力したかの来歴。記録(category = clinical-note-category#proxy-entry)の保存と同じ transaction に 1 件付く。承認は来歴ではなく記録の署名(attester の legal)で表す。
+
+- target = 診療記録 Composition(新規は同じ transaction の fullUrl)。
+- activity = v3-DataOperation(新規は CREATE、編集は UPDATE)。
+- agent: author(指示医師 = 記録の author)、enterer(入力した本人。who.display = 氏名、onBehalfOf = 指示医師)。
+- 差戻しの通知(note-returned)は、最後の来歴の enterer にあてる。"""
+* insert FCMeta
+* target 1..1
+* target only Reference(FC_ClinicalNote)
+* recorded 1..1
+* activity 1..1 MS
+* activity from FCNoteProvenanceActivityVS (required)
+* agent 2..2 MS
+* agent.type 1..1
+* agent.type.coding.system = $provenance-participant-type
+* agent.who only Reference(FC_Practitioner)
+* agent.onBehalfOf only Reference(FC_Practitioner)
+* signature 0..0
+
+ValueSet: FCNoteProvenanceActivityVS
+Id: fc-note-provenance-activity-vs
+Title: "診療記録の代行入力の活動"
+Description: "CREATE 新規 / UPDATE 編集"
+* insert FCMeta
+* $v3-DataOperation#CREATE
+* $v3-DataOperation#UPDATE
 
 Profile: FC_AdvisoryOverrideProvenance
 Parent: Provenance

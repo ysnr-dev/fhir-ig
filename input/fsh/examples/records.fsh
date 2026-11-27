@@ -444,6 +444,28 @@ Description: "様式文書の回答の例(予定術式は空のため item に�
 * item[3].text = "説明年月日"
 * item[3].answer.valueDate = "2026-04-05"
 
+Instance: example-document-form-draft-response
+InstanceOf: FC_DocumentFormDraftResponse
+Usage: #example
+Title: "様式文書の下書きの例"
+Description: "様式文書を下書き保存した回答(患者氏名と説明年月日だけを入れ、選択の項目は未入力)。PDF と DocumentReference はまだ無い。"
+* identifier.value = "1311234567^00000001^8c1e5f2a-3b7d-4c9e-a0f6-2d4b8e1c7a35"
+* questionnaire = "http://fhir-client.local/Questionnaire/document-form/0d4b7c2e-6a1f-4e3b-9c58-2f7a1d6e8b90|1"
+* status = #in-progress
+* subject = Reference(Patient/example-patient)
+* authored = "2026-04-06T09:40:00+09:00"
+* contained[0] = example-questionnaire-response-practitioner
+* author = Reference(example-questionnaire-response-practitioner)
+* source = Reference(Practitioner/example-practitioner)
+* extension[documentDraft].extension[title].valueString = "手術同意書"
+* extension[documentDraft].extension[date].valueDate = "2026-04-06"
+* item[0].linkId = "f_700b4b3c"
+* item[0].text = "患者氏名"
+* item[0].answer.valueString = "テスト 太郎"
+* item[1].linkId = "f_8895fa0d"
+* item[1].text = "説明年月日"
+* item[1].answer.valueDate = "2026-04-06"
+
 Instance: example-document-form-file
 InstanceOf: FC_PatientFile
 Usage: #example
@@ -654,6 +676,46 @@ Description: "研修医が書き、指導医がカウンターサインした診
 * section[0].text.div = "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>咳嗽は軽快。夜間の発熱なし。</p></div>"
 * extension[orderDepartment].valueReference = Reference(Organization/example-department)
 * extension[orderDepartment].valueReference.display = "内科"
+
+Instance: example-proxy-clinical-note
+InstanceOf: FC_ClinicalNote
+Usage: #example
+Title: "診療記録の例(代行入力・承認済)"
+Description: "医師事務作業補助者が指示医師の記録として代行入力し、指示医師が承認した診療記録(category = clinical-note-category#proxy-entry、author = 指示医師、attester は指示医師の legal だけ)。入力した本人は来歴の enterer に残る。"
+* status = #final
+* type = $loinc#11506-3 "Progress note"
+* category = http://fhir-client.local/CodeSystem/clinical-note-category#proxy-entry "代行入力"
+* subject = Reference(Patient/example-patient)
+* date = "2026-04-04T11:00:00+09:00"
+* author = Reference(Practitioner/example-practitioner)
+* author.display = "山田 一郎"
+* title = "診療記録"
+* attester[0].mode = #legal
+* attester[0].time = "2026-04-04T16:00:00+09:00"
+* attester[0].party = Reference(Practitioner/example-practitioner)
+* attester[0].party.display = "山田 一郎"
+* section[0].code = $loinc#18776-5 "Plan of Treatment"
+* section[0].text.status = #additional
+* section[0].text.div = "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>2 週間後に再診。採血は次回。</p></div>"
+* extension[orderDepartment].valueReference = Reference(Organization/example-department)
+* extension[orderDepartment].valueReference.display = "内科"
+
+Instance: example-note-provenance
+InstanceOf: FC_NoteProvenance
+Usage: #example
+Title: "診療記録の代行入力の来歴の例"
+Description: "医師事務作業補助者が指示医師(山田 一郎)の記録として代行入力したときの来歴。"
+* target = Reference(Composition/example-proxy-clinical-note)
+* recorded = "2026-04-04T11:00:00+09:00"
+* activity = $v3-DataOperation#CREATE
+* agent[0].type = $provenance-participant-type#author
+* agent[0].who = Reference(Practitioner/example-practitioner)
+* agent[0].who.display = "山田 一郎"
+* agent[1].type = $provenance-participant-type#enterer
+* agent[1].who = Reference(Practitioner/example-medical-clerk)
+* agent[1].who.display = "事務 花子"
+* agent[1].onBehalfOf = Reference(Practitioner/example-practitioner)
+* agent[1].onBehalfOf.display = "山田 一郎"
 
 Instance: example-weight-observation
 InstanceOf: FC_VitalObservation

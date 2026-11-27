@@ -89,6 +89,13 @@ Title: "検体ラベル番号"
 Description: "検体ラベルの Specimen.accessionIdentifier の system。値は上流サーバーが採番する 11 桁(10 桁連番 + M10W3 チェックディジット)。"
 * insert FCNamingSystem(LabLabelNumber, http://fhir-client.local/IdSystem/lab-label-number)
 
+Instance: ns-lab-tube-destination
+InstanceOf: NamingSystem
+Usage: #definition
+Title: "検体検査の管の行き先"
+Description: "外注に出す検体検査の管(Specimen.identifier)の system。値は外注先の Organization.id。院内で測る管は持たない。"
+* insert FCNamingSystem(LabTubeDestination, http://fhir-client.local/IdSystem/lab-tube-destination)
+
 Instance: ns-patho-container
 InstanceOf: NamingSystem
 Usage: #definition

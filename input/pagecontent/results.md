@@ -22,7 +22,8 @@
 
 - 項目ごとの Observation([FC_LabResultObservation](StructureDefinition-fc-lab-result-observation.html)): `code.coding` = [院内結果項目(`lab-result-item`), JLAC11, JLAC10, 略称(`lab-item-abbreviation`。code = 結果項目コード、display = 略称)]。施設の結果項目コードを持たない項目は JLAC11 から始まります、値はマスタのデータ型で Quantity(UCUM)/ CodeableConcept / string、`interpretation` = v3(HH / H / L / LL / N)、`referenceRange`。
 - パニック値(HH / LL)があると、報告区分に関係なく(中間報告でも)`lab-panic` 通知(priority = stat)が作られます。訂正で値が変わると本文を更新して未対応に戻し、パニック値が無くなると未対応の通知を cancelled にします。宛先が決まらないときは owner を持ちません。
-- 検体は検体ラベルの Specimen を参照します(結果入力で作ることもある)。
+- 検体は検体ラベルの Specimen を参照します(結果入力で作ることもある)。結果入力で作る検体は材料と行き先の組ごとに 1 件で、外注の項目の検体は `identifier` = `lab-tube-destination` を持ちます。
+- 外注先で測った項目は `performer` = 外注先(オーダーの明細の外注先。取込では取込で指定した外注先)で、`specimen` は外注に出した管です。院内で測った項目は `performer` を持たず、実施施設は報告の `performer`(自院)に従います。
 
 ### 細菌検査
 
@@ -66,7 +67,7 @@
 
 ### 例
 
-- 検体検査: [報告](DiagnosticReport-example-lab-diagnostic-report.html) / [結果項目](Observation-example-lab-result-observation.html) / [緊急異常値の通知](Task-example-lab-panic-task.html)
+- 検体検査: [報告](DiagnosticReport-example-lab-diagnostic-report.html) / [結果項目](Observation-example-lab-result-observation.html) / [結果項目(外注)](Observation-example-lab-outsource-result-observation.html) / [緊急異常値の通知](Task-example-lab-panic-task.html)
 - 細菌検査: [報告](DiagnosticReport-example-micro-diagnostic-report.html) / [分離菌](Observation-example-micro-isolate-observation.html) / [感受性](Observation-example-micro-susceptibility-observation.html)
 - 放射線: [読影レポート](DiagnosticReport-example-rad-diagnostic-report.html) / [重要所見の通知](Task-example-rad-critical-finding-task.html) / [フォロー推奨](Task-example-followup-recommendation-task.html)
 - 生理検査: [所見レポート](DiagnosticReport-example-physio-diagnostic-report.html) / [所見](Observation-example-physio-findings-observation.html) / [重要所見の通知](Task-example-physio-critical-finding-task.html)

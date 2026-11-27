@@ -1,5 +1,17 @@
 // 地域連携の紹介台帳の例。
 
+Instance: example-lab-center
+InstanceOf: FC_Facility
+Usage: #example
+Title: "施設(検査委託先)の例"
+Description: "検体検査の外注先として登録した連携先。type の 2 つ目の要素に organization-role#clinical-lab を持つ。"
+* active = true
+* name = "東都臨床検査センター"
+* type[0] = $organization-type#other "その他"
+* type[1] = http://fhir-client.local/CodeSystem/organization-role#clinical-lab "検査委託先"
+* telecom[0].system = #phone
+* telecom[0].value = "03-3456-7890"
+
 Instance: example-partner-organization
 InstanceOf: FC_Facility
 Usage: #example

@@ -85,6 +85,21 @@ Context: QuestionnaireResponse
 * insert FCMeta
 * value[x] only Reference(DocumentReference)
 
+Extension: QuestionnaireResponseDocumentDraft
+Id: questionnaire-response-document-draft
+Title: "様式文書の下書き"
+Description: "様式テンプレートの文書を下書き保存した回答の印。下書きは回答(status = in-progress)だけを保存し、表示用 PDF と DocumentReference は「作成」まで作らない。文書が持つはずの表示名(title)と診療日(date)を、開き直すときのために持つ。「作成」で questionnaire-response-document に置き換わる。"
+Context: QuestionnaireResponse
+* insert FCMeta
+* extension contains
+    title 1..1 and
+    date 1..1
+* extension[title] ^short = "文書の表示名"
+* extension[title].value[x] only string
+* extension[date] ^short = "診療日"
+* extension[date].value[x] only date
+* value[x] 0..0
+
 Extension: QuestionnaireResponseProblem
 Id: questionnaire-response-problem
 Title: "記入の対象プロブレム"

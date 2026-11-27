@@ -12,14 +12,15 @@ Description: """診療記録(SOAP 等)。
 - author 1..*(上流サーバーが必須にする)。title は診療記録タイトルマスタの文字列(既定「診療記録」)。order-department。
 - section: 任意の問題セクション(LOINC 11450-4、entry = Condition)と本文セクション(61150-9 S / 61149-1 O / 51848-0 A / 18776-5 P / 51847-2 A/P / 77599-9 自由記載)。本文は text.status = additional の XHTML で、画像は data URI で埋め込む。
 - テンプレートで書いたセクションは clinical-note-section-questionnaire-response が QuestionnaireResponse を指す(QR・Binary・抽出 Observation は同じ transaction)。
-- category = clinical-note-category#nursing は看護職が書いた記録、#countersign は研修医・学生が書いた記録(どちらも新規保存のときに付け、編集では保存済みの値を引き継ぐ。両方を持つことがある)。
-- カウンターサイン(category = #countersign の記録): 承認待ち = final / amended + attester(legal = 研修医)で professional が無い / 承認済 = attester に professional(指導医、time)を足す(内容は変えない)/ 差戻し = preliminary に戻して attester を外し、理由は note-returned 通知 Task に持つ / 研修医が確定し直すと legal だけになり、また承認待ちになる。承認待ちの通知は note-countersign。"""
+- category = clinical-note-category#nursing は看護職が書いた記録、#countersign は研修医・学生が書いた記録(どちらも新規保存のときに付け、編集では保存済みの値を引き継ぐ。両方を持つことがある)、#proxy-entry は代行入力の記録。
+- カウンターサイン(category = #countersign の記録): 承認待ち = final / amended + attester(legal = 研修医)で professional が無い / 承認済 = attester に professional(指導医、time)を足す(内容は変えない)/ 差戻し = preliminary に戻して attester を外し、理由は note-returned 通知 Task に持つ / 研修医が確定し直すと legal だけになり、また承認待ちになる。承認待ちの通知は note-countersign。
+- 代行入力(category = #proxy-entry の記録): 事務系の職種(clerk / medical-clerk)が指示医師の記録として書く。新規は author = 指示医師。入力した本人は署名せず、同じ transaction の来歴([FC_NoteProvenance](StructureDefinition-fc-note-provenance.html))の enterer に残る。代行入力で書いた・直した記録に付け、以後は外れない。承認待ち = final / amended で attester が無い / 承認済 = attester に legal(指示医師 = author、time)を足す(内容は変えない。指示医師本人が直して確定しても付く)/ 差戻し = preliminary に戻して attester を外し、note-returned 通知 Task は最後に入力した本人あて。承認待ちの通知は指示医師あての note-countersign。"""
 * insert FCMeta
 * subject 1..1
 * subject only Reference(FC_Patient)
 * type.coding 1..1
 * type.coding.system = $loinc
-* category 0..3
+* category 0..4
 * category from ClinicalNoteCategoryVS (required)
 * author 1..*
 * author only Reference(FC_Practitioner)
@@ -151,7 +152,8 @@ Id: fc-questionnaire-response
 Title: "テンプレートの記入(QuestionnaireResponse)"
 Description: """テンプレートの記入。アプリは meta.profile に JASPEHR の jaspehr-questionnaireresponse を付ける(本 IG では base から派生)。
 
-- questionnaire = テンプレートの canonical(url|version)。status: in-progress / completed / amended。authored。
+- questionnaire = テンプレートの canonical(url|version)。status: completed / amended、in-progress = 下書き保存(カルテのテンプレートの記入と様式文書。必須の項目が空でも保存できる。開き直して「登録」すると completed)。authored。
+- source = 下書きを保存した医療従事者(Practitioner。下書きで保存したときだけ付き、更新では保存済みの値を引き継ぐ)。未完了記録一覧で下書きの担当者に使う。
 - contained Practitioner(id = practitioner、name.text = 記入者名のみ)を author で参照する。
 - identifier.value = \"{施設番号}^{患者ID}^{uuid}\"(system 無し)。
 - basedOn = 関連するオーダー(放射線治療の週次診察など。麻酔科術前診察は手術オーダーのヘッダ ServiceRequest で、手術オーダー 1 件につき回答 1 件)。partOf = この回答が一部をなす記録(NCD の症例登録は手術の実施記録のハブ Procedure。更新では保存済みの値を引き継ぐ)。
@@ -166,6 +168,9 @@ Description: """テンプレートの記入。アプリは meta.profile に JASP
 * identifier.value 1..1
 * encounter 0..1 MS
 * encounter only Reference(FC_InpatientEncounter)
+* source 0..1 MS
+* source only Reference(FC_Practitioner)
+* source ^short = "下書きを保存した医療従事者"
 * meta.tag ^short = "用途の印(questionnaire-response-purpose)"
 * extension contains
     IntakeSource named intakeSource 0..1 and
@@ -238,13 +243,30 @@ Description: """様式テンプレートで作った文書の入力値。表示�
 - questionnaire = 様式テンプレートの Questionnaire の canonical(`url|version`)。status = completed。
 - item は値のある項目だけを、Questionnaire と同じ並びで最上位に置く(linkId と text は Questionnaire の項目と同じ)。1 行・複数行は valueString、日付は valueDate、選択とチェックボックスは選んだ answerOption の valueCoding。
 - questionnaire-response-document = 組の DocumentReference。DocumentReference.context.related から回答を指す。
-- 新規は回答 → Binary(PDF)→ DocumentReference を 1 つの transaction で POST する(互いを urn:uuid で指す)。再編集は回答と DocumentReference をそれぞれ If-Match 付きの PUT にし、PDF は新しい Binary にして DocumentReference の attachment を向け替える。削除は回答と DocumentReference を同じ transaction で消し、Binary は旧版が参照するので残す。
+- 新規は回答 → Binary(PDF)→ DocumentReference を 1 つの transaction で POST する(互いを urn:uuid で指す)。下書き([FC_DocumentFormDraftResponse](StructureDefinition-fc-document-form-draft-response.html))から作るときは回答を作らず、下書きの回答を If-Match 付きの PUT で completed にし(questionnaire-response-document-draft を questionnaire-response-document に置き換える。source は引き継ぐ)、Binary と DocumentReference を同じ transaction で POST する。再編集は回答と DocumentReference をそれぞれ If-Match 付きの PUT にし、PDF は新しい Binary にして DocumentReference の attachment を向け替える。削除は回答と DocumentReference を同じ transaction で消し、Binary は旧版が参照するので残す。
 - identifier・contained Practitioner・meta.profile はテンプレートの記入と同じ(order-department は付けない)。カルテの時系列では「文書作成」のカードとして出す。"""
 * questionnaire ^short = "http://fhir-client.local/Questionnaire/document-form/{テンプレートの code}|{version}"
 * status = #completed
 * subject 1..1
 * extension contains QuestionnaireResponseDocument named document 1..1
 * extension[document].valueReference only Reference(FC_PatientFile)
+
+Profile: FC_DocumentFormDraftResponse
+Parent: FC_QuestionnaireResponse
+Id: fc-document-form-draft-response
+Title: "様式文書の下書き"
+Description: """様式テンプレートの文書を下書き保存した回答。回答だけを 1 件の transaction で保存し、表示用 PDF と DocumentReference は作らない(書きかけの文書をファイルに並べない・算定しない・督促を閉じない)。
+
+- questionnaire = 様式テンプレートの Questionnaire の canonical(`url|version`)。status = in-progress。item は様式文書の回答と同じ。
+- questionnaire-response-document-draft = 文書の表示名と診療日。source = 下書きを保存した医療従事者。
+- 下書きの保存し直しは If-Match 付きの PUT。「作成」で同じ回答が [FC_DocumentFormResponse](StructureDefinition-fc-document-form-response.html) になる。
+- 未完了記録一覧では、同じ担当者(source)・患者・様式の文書作成の督促(document-due)があれば督促の側で数える。
+- identifier・contained Practitioner・meta.profile はテンプレートの記入と同じ(order-department は付けない)。カルテの時系列では「文書作成」のカードとして出す。"""
+* questionnaire ^short = "http://fhir-client.local/Questionnaire/document-form/{テンプレートの code}|{version}"
+* status = #in-progress
+* subject 1..1
+* source 1..1
+* extension contains QuestionnaireResponseDocumentDraft named documentDraft 1..1
 
 Profile: FC_PatientFile
 Parent: DocumentReference

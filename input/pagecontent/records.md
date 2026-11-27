@@ -31,6 +31,17 @@
 
 承認待ちになると、研修医が属する指導医グループの指導医ごとに `note-countersign` 通知 Task を作ります([通知](notifications.html))。承認できるのは、その研修医の指導医で、作成者本人ではない人です。研修医が確定し直すと legal だけになり、また承認待ちになります。
 
+事務系の職種(`clerk` 事務職員 / `medical-clerk` 医師事務作業補助者)が書く記録は代行入力です。指示医師の記録として書き、`author` = 指示医師、`category` = `clinical-note-category#proxy-entry` を持ちます。入力した本人は署名せず、同じ transaction の来歴([FC_NoteProvenance](StructureDefinition-fc-note-provenance.html)。author = 指示医師、enterer = 入力した本人)に残ります。代行入力で書いた・直した記録に付け、以後は外れません。
+
+| 状態 | status | attester |
+|---|---|---|
+| 作成中 | preliminary | なし |
+| 承認待ち | final / amended | なし |
+| 承認済 | 承認待ちのまま(内容は変えない) | legal = 指示医師(time) |
+| 差戻し | preliminary | なし。理由は `note-returned` 通知 Task(最後に入力した本人宛) |
+
+承認待ちになると、指示医師あてに `note-countersign` 通知 Task を 1 件作ります(input に入力者)。承認できるのは指示医師本人だけです。指示医師が自分で直して確定したときも legal が付いて承認済みになります。代行入力で直して確定すると attester が外れ、また承認待ちになります。
+
 本文は `text.status = additional` の XHTML で、画像は data URI で埋め込みます。テンプレートで書いたセクションは `clinical-note-section-questionnaire-response` 拡張が QuestionnaireResponse を指し、QR・Binary・抽出した Observation を同じ transaction で登録します。
 
 カルテの時系列では、Composition を type で「診療記録」「退院時サマリー」「看護サマリー」([看護計画・看護サマリー](nursing-care-plan.html))に分け、日付未定(最上部)と日付なし(最下部)を別に扱います。
@@ -81,6 +92,6 @@
 
 ### 例
 
-- [診療記録](Composition-example-clinical-note.html) / [看護記録](Composition-example-nursing-clinical-note.html) / [研修医の記録(承認済)](Composition-example-countersign-clinical-note.html) / [退院時サマリー](Composition-example-discharge-summary.html) / [督促 Task](Task-example-document-due-task.html)
+- [診療記録](Composition-example-clinical-note.html) / [看護記録](Composition-example-nursing-clinical-note.html) / [研修医の記録(承認済)](Composition-example-countersign-clinical-note.html) / [代行入力の記録(承認済)](Composition-example-proxy-clinical-note.html) / [代行入力の来歴](Provenance-example-note-provenance.html) / [退院時サマリー](Composition-example-discharge-summary.html) / [督促 Task](Task-example-document-due-task.html)
 - [血液型](Observation-example-blood-type-observation.html) / [妊娠](Observation-example-pregnancy-observation.html) / [感染症](Observation-example-infection-observation.html) / [バイタル](Observation-example-vital-observation.html) / [体重(経過表一括入力)](Observation-example-weight-observation.html) / [JCS](Observation-example-jcs-observation.html) / [NEWS2](Observation-example-early-warning-observation.html) / [口腔診査情報(見出し)](Observation-example-oral-exam-snapshot.html) / [口腔診査情報(歯)](Observation-example-oral-exam-tooth.html)
 - [患者ファイル](DocumentReference-example-patient-file.html) / [文書作成で作った文書](DocumentReference-example-patient-document.html) / [様式テンプレートで作った文書](DocumentReference-example-document-form-file.html) / [DICOM スタディ](ImagingStudy-example-imaging-study.html)

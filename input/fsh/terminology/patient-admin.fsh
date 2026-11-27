@@ -107,6 +107,19 @@ Title: "職種 ValueSet"
 Description: "職種 ValueSet。"
 * insert AllOf(PractitionerRoleCS)
 
+CodeSystem: OrganizationRoleCS
+Id: organization-role
+Title: "連携先の役割"
+Description: "連携先の施設 Organization.type に、organization-type の要素とは別の要素で付ける役割。clinical-lab = 検体検査の外注先(検査委託先)として選べる施設。"
+* insert EnumCS
+* #clinical-lab "検査委託先"
+
+ValueSet: OrganizationRoleVS
+Id: organization-role-vs
+Title: "連携先の役割 ValueSet"
+Description: "連携先の役割 ValueSet。"
+* insert AllOf(OrganizationRoleCS)
+
 CodeSystem: TraineeLevelCS
 Id: trainee-level
 Title: "研修区分"

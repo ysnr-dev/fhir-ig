@@ -125,6 +125,21 @@ Description: "薬剤師の例(服薬指導の担当)"
 * name[1].given = "ハナコ"
 * active = true
 
+Instance: example-medical-clerk
+InstanceOf: FC_Practitioner
+Usage: #example
+Title: "医師事務作業補助者の例"
+Description: "医師事務作業補助者の例(診療記録の代行入力)"
+* name[0].extension[0].url = "http://hl7.org/fhir/StructureDefinition/iso21090-EN-representation"
+* name[0].extension[0].valueCode = #IDE
+* name[0].family = "事務"
+* name[0].given = "花子"
+* name[1].extension[0].url = "http://hl7.org/fhir/StructureDefinition/iso21090-EN-representation"
+* name[1].extension[0].valueCode = #SYL
+* name[1].family = "ジム"
+* name[1].given = "ハナコ"
+* active = true
+
 Instance: example-ward
 InstanceOf: FC_Ward
 Usage: #example

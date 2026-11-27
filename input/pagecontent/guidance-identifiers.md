@@ -17,6 +17,7 @@ fhir-client が `identifier.system` / `accessionIdentifier.system` / `requisitio
 | `transfusion-order-item-number` | 輸血 製剤明細 | 連番 |
 | `blood-product-number` | 輸血の出庫したバッグ・採血した自己血の MedicationDispense.identifier | 製剤番号(献血番号)。自己血の既定は `A-{患者番号}-{採血日 YYYYMMDD}-{回数}` |
 | `lab-label-number` | 検体ラベルの Specimen.accessionIdentifier(検体検査の採血管・病理の容器・細菌検査の容器で共通) | 上流サーバーが採番する 11 桁(10 桁連番 + M10W3 チェックディジット) |
+| `lab-tube-destination` | 外注に出す検体検査の管の Specimen.identifier(検体ラベルの管と、結果入力で作る検体) | 外注先の Organization.id。院内で測る管は持たない |
 | `patho-container` | 病理検体の容器の台帳 Specimen.identifier | `{検体明細の id}:{明細内の容器の順番}` |
 | `micro-container` | 細菌検査の容器の台帳 Specimen.identifier | 検体の容器 = 検体グループ明細の id、別容器の検査項目(ボトル)= その検査項目明細の id |
 | `patho-accession-number` | 病理検査 ヘッダ ServiceRequest.identifier | 病理受付番号。受付で上流の `ServiceRequest/$next-identifier` が払い出す連番 |

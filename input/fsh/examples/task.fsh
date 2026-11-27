@@ -689,6 +689,30 @@ Description: "研修医の診療記録のカウンターサイン依頼(承認�
 * note[1].time = "2026-04-03T17:30:00+09:00"
 * note[1].text = "記録を承認しました。"
 
+Instance: example-note-proxy-approval-task
+InstanceOf: FC_NoteCountersignTask
+Usage: #example
+Title: "カルテ承認 通知の例(代行入力)"
+Description: "医師事務作業補助者が代行入力した診療記録の、指示医師あての承認依頼(承認待ち)。"
+* status = #requested
+* intent = #filler-order
+* priority = #routine
+* code = $task-code#note-countersign "カルテ承認"
+* code.text = "カルテ承認"
+* focus = Reference(Composition/example-proxy-clinical-note)
+* for = Reference(Patient/example-patient)
+* owner = Reference(Practitioner/example-practitioner)
+* owner.display = "山田 一郎"
+* requester = Reference(Practitioner/example-medical-clerk)
+* requester.display = "事務 花子"
+* authoredOn = "2026-04-04T11:00:00+09:00"
+* lastModified = "2026-04-04T11:00:00+09:00"
+* description = "診療記録（2026-04-04） の承認（入力: 事務 花子）"
+* input[note].type.text = "記録"
+* input[note].valueString = "診療記録（2026-04-04）"
+* input[enterer].type.text = "入力者"
+* input[enterer].valueString = "事務 花子"
+
 Instance: example-note-returned-task
 InstanceOf: FC_NoteReturnedTask
 Usage: #example

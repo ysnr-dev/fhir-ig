@@ -638,7 +638,12 @@ Profile: FC_NoteCountersignTask
 Parent: FC_NotificationTask
 Id: fc-note-countersign-task
 Title: "カルテ承認 通知"
-Description: "研修医・学生が確定した診療記録(category = clinical-note-category#countersign)のカウンターサイン依頼。指導医ごとに 1 件(指導医が登録されていなければ作らない)。priority = routine。focus = 診療記録(新規は同じ transaction の fullUrl)、owner = 指導医、requester = 研修医、encounter = 記録の入院(あれば)。description = 「タイトル（日付） のカウンターサイン（研修医: 氏名）」。input: 記録(valueString。「タイトル（YYYY-MM-DD）」)/ 研修医(valueString)。指導医のコメントは note に積み、task-note-comment 拡張(true)で対応済みの記録と見分ける。誰かが承認・差戻しすると、その人の Task を completed(コメントを残して対応の note を足す)、残りの指導医の Task を cancelled にする。"
+Description: """確定した診療記録の承認依頼。
+
+- 研修医・学生の記録(category = clinical-note-category#countersign)のカウンターサイン: 指導医ごとに 1 件(指導医が登録されていなければ作らない)。owner = 指導医、requester = 研修医。description = 「タイトル（日付） のカウンターサイン（研修医: 氏名）」。input: 記録 / 研修医。
+- 代行入力の記録(category = clinical-note-category#proxy-entry)の承認: 指示医師(記録の author)あてに 1 件。owner = 指示医師、requester = 入力した本人。description = 「タイトル（日付） の承認（入力: 氏名）」。input: 記録 / 入力者。代行入力で直して確定し直すと、前の Task を閉じて出し直す。
+- priority = routine。focus = 診療記録(新規は同じ transaction の fullUrl)、encounter = 記録の入院(あれば)。input はいずれも valueString(記録は「タイトル（YYYY-MM-DD）」)。
+- 承認する人のコメントは note に積み、task-note-comment 拡張(true)で対応済みの記録と見分ける。誰かが承認・差戻しすると、その人の Task を completed(コメントを残して対応の note を足す。note は「記録を承認しました。」、代行入力は「代行入力を承認しました。」)、残りの Task を cancelled にする。"""
 * code = $task-code#note-countersign "カルテ承認"
 * priority = #routine
 * focus only Reference(FC_ClinicalNote)
@@ -647,17 +652,20 @@ Description: "研修医・学生が確定した診療記録(category = clinical-
 * insert TaskInputSlicing
 * input contains
     note 0..1 and
-    trainee 0..1
+    trainee 0..1 and
+    enterer 0..1
 * input[note].type.text = "記録"
 * input[note].value[x] only string
 * input[trainee].type.text = "研修医"
 * input[trainee].value[x] only string
+* input[enterer].type.text = "入力者"
+* input[enterer].value[x] only string
 
 Profile: FC_NoteReturnedTask
 Parent: FC_NotificationTask
 Id: fc-note-returned-task
 Title: "カルテ差戻し 通知"
-Description: "指導医が研修医・学生の診療記録を差し戻したときの通知。priority = routine。focus = 診療記録、owner = 記録の作成者(author[0])、requester = 差し戻した指導医、encounter = 記録の入院(あれば)。description = 「タイトル（日付） 差戻し: 理由」。input: 記録(valueString)/ 理由(valueString)。研修医が確定し直すと completed になる(note = 確定し直したこと)。"
+Description: "指導医が研修医・学生の診療記録を、または指示医師が代行入力の記録を差し戻したときの通知。priority = routine。focus = 診療記録、owner = 記録の作成者(author[0]。代行入力の記録では最後に入力した本人 = 最後の来歴の enterer)、requester = 差し戻した人、encounter = 記録の入院(あれば)。description = 「タイトル（日付） 差戻し: 理由」。input: 記録(valueString)/ 理由(valueString)。記録した本人が確定し直すと completed になる(note = 確定し直したこと)。"
 * code = $task-code#note-returned "カルテ差戻し"
 * priority = #routine
 * focus only Reference(FC_ClinicalNote)

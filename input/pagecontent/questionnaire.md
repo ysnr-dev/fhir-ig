@@ -21,7 +21,8 @@
 
 [FC_QuestionnaireResponse](StructureDefinition-fc-questionnaire-response.html)は、アプリが `meta.profile` に JASPEHR の `jaspehr-questionnaireresponse` を付けるものです(本 IG のプロファイルは base から派生)。
 
-- `questionnaire` = テンプレートの canonical(`url|version`)。`status`: in-progress / completed / amended。
+- `questionnaire` = テンプレートの canonical(`url|version`)。`status`: completed / amended。in-progress は下書き保存(カルテのテンプレートの記入と様式文書)で、必須の項目が空でも保存でき、開き直して「登録」すると completed になります。
+- `source` = 下書きを保存した医療従事者(Practitioner。下書きで保存したときだけ付き、更新では保存済みの値を引き継ぐ)。未完了記録一覧は下書きの回答をこの人の「テンプレートの下書き」として数えます。
 - `author` は contained Practitioner(`#practitioner`、name.text = 記入者名のみ)。
 - `identifier.value` = `{施設番号}^{患者ID}^{uuid}`(system 無し)。
 - `basedOn` = 関連するオーダー(放射線治療の週次診察、特定抗菌薬の届出書など)。麻酔科術前診察(施設設定のテンプレート。既定は `http://fhir-client.local/Questionnaire/sur-anes-preop-01`)は手術オーダーのヘッダ ServiceRequest を指し、手術オーダー 1 件につき回答 1 件です。読む側はテンプレートの url ではなく `basedOn` で術前診察の回答を決め、要点は linkId(`anes_asa` ASA-PS / `anes_asa-e` 緊急 / `anes_nyha` / `anes_mallampati` / `anes_difficult-airway` 予測困難気道、グループ `grp-room` 手術室への指示 / `grp-ward` 病棟への指示)で読みます([手術](order-surgery.html))。
@@ -43,9 +44,10 @@ QR は診療記録のセクション、オーダーの拡張、読影レポー�
 - `code` = `questionnaire-kind#document-form` で、通常のテンプレートの選択には出しません(検索で `code:not` に指定して除く)。`questionnaire-document-form` 拡張 = テンプレートの code。
 - 項目はすべて最上位に並べ、1 行 string / 複数行 text / 日付 date / 選択 choice(drop-down)/ チェックボックス choice(check-box、選択肢 1 つ)/ 画像 text(JASPEHR は attachment 型を許さないので、画像は data URL の文字列として回答に残す)。選択肢は `document-form-option`(code = `{linkId}-{連番}`)。
 - 回答([FC_DocumentFormResponse](StructureDefinition-fc-document-form-response.html))は値のある項目だけを持ち、`questionnaire-response-document` 拡張で表示用 PDF の DocumentReference を指します。DocumentReference の `context.related` が回答を指し、両方を 1 つの transaction で作ります([患者ファイルと画像](records.html))。カルテの時系列では回答を「文書作成」のカードとして出します。
+- 下書き保存([FC_DocumentFormDraftResponse](StructureDefinition-fc-document-form-draft-response.html))は回答(in-progress)だけを保存し、PDF と DocumentReference は作りません。`questionnaire-response-document-draft` 拡張に文書の表示名と診療日を持ち、「作成」で同じ回答を completed に PUT して `questionnaire-response-document` に置き換えます。
 
 ### 例
 
 - [テンプレート](Questionnaire-social-01.html) / [様式テンプレート](Questionnaire-example-document-form-questionnaire.html)
-- [記入](QuestionnaireResponse-example-questionnaire-response.html) / [看護プロファイルの記入](QuestionnaireResponse-example-nursing-profile-response.html) / [Web 問診の取り込み](QuestionnaireResponse-example-intake-questionnaire-response.html) / [様式文書の回答](QuestionnaireResponse-example-document-form-response.html) / [麻酔科術前診察の記入](QuestionnaireResponse-example-anes-preop-response.html)
+- [記入](QuestionnaireResponse-example-questionnaire-response.html) / [看護プロファイルの記入](QuestionnaireResponse-example-nursing-profile-response.html) / [Web 問診の取り込み](QuestionnaireResponse-example-intake-questionnaire-response.html) / [様式文書の回答](QuestionnaireResponse-example-document-form-response.html) / [様式文書の下書き](QuestionnaireResponse-example-document-form-draft-response.html) / [麻酔科術前診察の記入](QuestionnaireResponse-example-anes-preop-response.html)
 - [抽出した Observation](Observation-example-extracted-observation.html)

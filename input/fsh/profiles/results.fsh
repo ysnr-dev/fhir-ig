@@ -46,7 +46,8 @@ Description: """検体検査の項目ごとの結果。
 - status は報告と同じ。category = observation-category#laboratory。
 - code.coding は [lab-result-item, jlac11, jlac10, lab-item-abbreviation(code = 結果項目コード、display = 略称)] の順。施設の結果項目コードを持たない項目(JLAC11 だけで取り込んだ結果)は jlac11 から始まる。
 - value: マスタの data_type が PQ → valueQuantity(UCUM)、CD / CO → valueCodeableConcept(system はマスタの value_code_system)、それ以外 → valueString。
-- interpretation = v3-ObservationInterpretation(HH / H / L / LL / N。空は N)。referenceRange(PQ のみ、type = normal)。method.text、specimen、note。"""
+- interpretation = v3-ObservationInterpretation(HH / H / L / LL / N。空は N)。referenceRange(PQ のみ、type = normal)。method.text、specimen、note。
+- performer = 外注先(外注の項目だけ。オーダーの明細の外注先、取込では取込で指定した外注先)。院内で測った項目は持たず、実施施設は報告の performer(自院)に従う。外注の項目の specimen は外注に出した管(行き先が同じ管)。"""
 * insert FCMeta
 * subject 1..1
 * subject only Reference(FC_Patient)
@@ -68,17 +69,25 @@ Description: """検体検査の項目ごとの結果。
 * value[x] only Quantity or CodeableConcept or string
 * interpretation.coding.system = $v3-ObservationInterpretation
 * specimen only Reference(FC_LabLabelSpecimen or FC_LabResultSpecimen)
+* performer 0..1 MS
+* performer only Reference(FC_Facility)
+* performer ^short = "外注先(外注の項目だけ)"
 
 Profile: FC_LabResultSpecimen
 Parent: $JP_Specimen_Common
 Id: fc-lab-result-specimen
 Title: "検体検査結果の検体"
-Description: "結果入力時に作る検体(ラベルの Specimen が無いとき)。status = available、type = JLAC11 材料コード、collection.collectedDateTime = 検体日(日付のみ)。"
+Description: "結果入力時に作る検体(ラベルの Specimen が無いとき)。材料と行き先(院内 / 外注先)の組ごとに 1 件。status = available、type = JLAC11 材料コード、collection.collectedDateTime = 検体日(日付のみ)。外注の項目の検体は identifier = lab-tube-destination(value = 外注先の Organization.id)。"
 * insert FCMeta
 * status = #available
 * subject only Reference(FC_Patient)
 * type 1..1
 * type.coding.system = "http://fhir-client.local/CodeSystem/jlac11-specimen"
+* identifier 0..1 MS
+* identifier.system 1..1
+* identifier.system = "http://fhir-client.local/IdSystem/lab-tube-destination"
+* identifier.value 1..1
+* identifier ^short = "検体の行き先(外注の項目の検体だけ)"
 
 // ---- 細菌検査 ----
 
